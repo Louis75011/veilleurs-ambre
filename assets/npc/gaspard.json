@@ -1,0 +1,16 @@
+{
+  "id": "npc_gaspard",
+  "file": "npc/gaspard.png",
+  "frameW": 24,
+  "frameH": 32,
+  "animations": {
+    "idle": {
+      "frames": [
+        0,
+        1
+      ],
+      "fps": 2,
+      "loop": true
+    }
+  }
+}

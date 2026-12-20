@@ -1,0 +1,261 @@
+{
+  "meta": { "lang": "es", "version": 1 },
+  "dialogues": {
+    "intro_hero": {
+      "id": "intro_hero",
+      "lines": [
+        { "speaker": "narrator", "text": "Ambrelune, una mañana de bruma. La sal cruje en los cristales." },
+        { "speaker": "narrator", "text": "Sobre la tienda de lámparas, Orso Valdane abre un ojo. El otro lo sigue, por cortesía." },
+        { "speaker": "hero", "text": "Cuarenta y siete años. Rodillas de muelle viejo, optimismo de vela mojada." },
+        { "speaker": "narrator", "text": "Fuera, algo no va bien. El halo ámbar de los faroles, tan firme siempre, tiembla." },
+        { "speaker": "hero", "text": "Parpadean. Los faroles parpadean. Y yo, jubilado." },
+        { "speaker": "fox", "text": "Wip." },
+        { "speaker": "narrator", "text": "Brindille salta a la cama. Su cola derrama un resplandor ámbar sobre la manta." }
+      ],
+      "choices": [
+        { "text": "Levantarme. Ya, ya, me levanto.", "next": "intro_perche", "set": ["intro_done"] },
+        { "text": "Cinco minutos más.", "next": "intro_snooze", "set": ["intro_done"] }
+      ],
+      "set": ["intro_done"]
+    },
+    "intro_snooze": {
+      "id": "intro_snooze",
+      "lines": [
+        { "speaker": "hero", "text": "Cinco minutos. El mundo aguanta cinco minutos sin mí." },
+        { "speaker": "narrator", "text": "Brindille agarra la manta con los colmillos y tira. El mundo no espera." },
+        { "speaker": "hero", "text": "¡Vale, vale! Negociadora temible, además." }
+      ],
+      "next": "intro_perche"
+    },
+    "intro_perche": {
+      "id": "intro_perche",
+      "lines": [
+        { "speaker": "narrator", "text": "En un rincón, la vieja pértiga de farolero duerme bajo seis años de polvo." },
+        { "speaker": "hero", "text": "La había guardado. Con mimo. Y con despedida incluida." },
+        { "speaker": "narrator", "text": "Brindille empuja la pértiga con el hocico. Cae en manos de Orso como si lo esperara." },
+        { "speaker": "hero", "text": "Muy bien. Una ronda. Solo una. Y a la vuelta, a comer." },
+        { "speaker": "fox", "text": "Wip." },
+        { "speaker": "narrator", "text": "Brindille no parece creerse ni una palabra de la promesa." }
+      ],
+      "set": ["intro_done"]
+    },
+    "npc_gaspard_intro": {
+      "id": "npc_gaspard_intro",
+      "lines": [
+        { "speaker": "narrator", "text": "En el muelle, Gaspard el barquero abrillanta su barcaza como quien riñe a un crío." },
+        { "speaker": "gaspard", "text": "Mira por dónde. Orso Valdane, en pie antes del mediodía. ¿Se ha muerto alguien?" },
+        { "speaker": "hero", "text": "Nadie. Pero los faroles no andan nada finos." },
+        { "speaker": "gaspard", "text": "Bueno, viejo búho, ¿qué te trae por mi muelle?" }
+      ],
+      "choices": [
+        { "text": "Los faroles se apagan. ¿Lo has notado?", "next": "gaspard_lanterns", "set": ["met_gaspard"] },
+        { "text": "Busco mi café. Y mi honor.", "next": "gaspard_coffee", "set": ["met_gaspard"] },
+        { "text": "Háblame de la Bruma, Gaspard.", "next": "gaspard_mist", "set": ["met_gaspard", "gaspard_mist_told"] }
+      ],
+      "set": ["met_gaspard"]
+    },
+    "gaspard_lanterns": {
+      "id": "gaspard_lanterns",
+      "lines": [
+        { "speaker": "gaspard", "text": "¿Notado? Me he pasado la noche remando en una sopa de sombras." },
+        { "speaker": "gaspard", "text": "El del espigón es el peor. Tose. Un farol no debería toser." },
+        { "speaker": "hero", "text": "Iré a echarle un ojo. Uno solo. La espalda ya protesta." }
+      ],
+      "next": "gaspard_hint"
+    },
+    "gaspard_coffee": {
+      "id": "gaspard_coffee",
+      "lines": [
+        { "speaker": "gaspard", "text": "Mi café es tan fuerte que podría sostener tu pértiga. Sírvete." },
+        { "speaker": "gaspard", "text": "Tu honor lo vi ayer bajo un banco. Tenía mala cara." },
+        { "speaker": "hero", "text": "Ja. Siempre tan gracioso. No se nota, pero me río por dentro." },
+        { "speaker": "gaspard", "text": "Bebe. Y mira el espigón mientras tragas. Lo entenderás." }
+      ],
+      "next": "gaspard_hint"
+    },
+    "gaspard_mist": {
+      "id": "gaspard_mist",
+      "lines": [
+        { "speaker": "gaspard", "text": "¿La Bruma? ¿A mí? Yo la cruzo, no la entiendo." },
+        { "speaker": "gaspard", "text": "Mi abuelo decía: la Bruma se traga lo que ya nadie cuenta." },
+        { "speaker": "hero", "text": "Tu abuelo decía muchas cosas. Sobre todo tras el tercer vaso." },
+        { "speaker": "gaspard", "text": "Y casi siempre acertaba. Eso es lo que me inquieta." }
+      ],
+      "next": "gaspard_hint"
+    },
+    "gaspard_hint": {
+      "id": "gaspard_hint",
+      "lines": [
+        { "speaker": "gaspard", "text": "Ve al farol del final del espigón. Si se apaga, el muelle lo sigue." },
+        { "speaker": "gaspard", "text": "Y llévate a la zorra. Tiene más sentido común que los dos juntos." },
+        { "speaker": "fox", "text": "Wip." },
+        { "speaker": "narrator", "text": "Gaspard vuelve a su barcaza. No es una despedida. Es su manera de decir: largo." }
+      ],
+      "set": ["met_gaspard"]
+    },
+    "npc_gaspard_after": {
+      "id": "npc_gaspard_after",
+      "requires": ["met_gaspard"],
+      "lines": [
+        { "speaker": "gaspard", "text": "¿Todavía aquí? El espigón no se arregla solo porque lo mires." }
+      ],
+      "choices": [
+        { "text": "¿Algún consejo antes de ir?", "next": "gaspard_tip" },
+        { "text": "Recuérdame por qué hago esto.", "next": "gaspard_why" },
+        { "text": "Ya voy, ya voy.", "next": "gaspard_bye" }
+      ]
+    },
+    "gaspard_tip": {
+      "id": "gaspard_tip",
+      "lines": [
+        { "speaker": "gaspard", "text": "Los brumerones huelen a sal mojada y a rencor. Pega, pero no te encariñes." },
+        { "speaker": "hero", "text": "El consejo más triste del mundo. Gracias, Gaspard." }
+      ],
+      "next": "gaspard_bye"
+    },
+    "gaspard_why": {
+      "id": "gaspard_why",
+      "lines": [
+        { "speaker": "gaspard", "text": "Porque nadie más tiene la pértiga. Y tus manos, esas sí se acuerdan." },
+        { "speaker": "hero", "text": "Mis manos se acuerdan mejor que yo, sí." },
+        { "speaker": "gaspard", "text": "Con eso basta. Lo demás viene andando." }
+      ],
+      "next": "gaspard_bye"
+    },
+    "gaspard_bye": {
+      "id": "gaspard_bye",
+      "lines": [
+        { "speaker": "gaspard", "text": "Venga, largo. Y vuelve entero. Ya tengo bastante que remendar." }
+      ]
+    },
+    "npc_gaspard_lamp_done": {
+      "id": "npc_gaspard_lamp_done",
+      "requires": ["lamp_lit"],
+      "lines": [
+        { "speaker": "gaspard", "text": "¡Brilla! Desde mi barcaza parece la primera noche de Ambrelune." },
+        { "speaker": "hero", "text": "No te embales. Quedan decenas más por la ciudad." },
+        { "speaker": "gaspard", "text": "Y dicen que la marisma está igual. Allí las sales se echan a perder." },
+        { "speaker": "gaspard", "text": "La barcaza está lista. Cuando quieras, te paso a la marisma de sal." },
+        { "speaker": "hero", "text": "¿Y cuánto me va a costar?" },
+        { "speaker": "gaspard", "text": "Nada. A la vuelta me cuentas la travesía. Yo colecciono." },
+        { "speaker": "fox", "text": "Wip." }
+      ],
+      "set": ["ferry_ready"]
+    },
+    "fox_sniff": {
+      "id": "fox_sniff",
+      "lines": [
+        { "speaker": "narrator", "text": "Brindille se para en seco, con el hocico pegado al suelo. Su cola late, ámbar sobre ámbar." },
+        { "speaker": "hero", "text": "¿Qué has encontrado? ¿Un mejillón? ¿Un secreto?" },
+        { "speaker": "narrator", "text": "Escarba, alza la cabeza y te mira fijo. Aquí hay algo. O lo hubo." },
+        { "speaker": "hero", "text": "Vale. Apuntamos el sitio. Una señal tuya y cavo." }
+      ]
+    },
+    "fox_wait": {
+      "id": "fox_wait",
+      "lines": [
+        { "speaker": "narrator", "text": "Brindille se ha sentado en mitad del camino. Su cola parpadea, paciente y terca." },
+        { "speaker": "hero", "text": "Sí, sí, ya voy. Los viejos no llevamos ruedas." },
+        { "speaker": "narrator", "text": "Ladea la cabeza. Tiene todo el tiempo del mundo y se empeña en recordártelo." },
+        { "speaker": "hero", "text": "Esta bestia me juzga. Es cariño, creo." }
+      ]
+    },
+    "brumeron_first": {
+      "id": "brumeron_first",
+      "lines": [
+        { "speaker": "narrator", "text": "Una forma se alza de la bruma, como un recuerdo mal guardado. Dos ojos, ninguna cara." },
+        { "speaker": "hero", "text": "Un brumerón. Creía que ya solo salían en los cuentos." },
+        { "speaker": "narrator", "text": "Brindille arquea el lomo. Su cola arde. Gruñe, grave y seca." },
+        { "speaker": "fox", "text": "Grrr." },
+        { "speaker": "hero", "text": "Calma. Me da un poco de pánico, pero con mucha calma." },
+        { "speaker": "narrator", "text": "Los brumerones temen la luz franca y la madera que cree en ella. La pértiga servirá." },
+        { "speaker": "hero", "text": "Brindille, detrás de mí. O al lado. O delante, que será más útil." }
+      ],
+      "set": ["seen_brumeron"]
+    },
+    "ring_tutorial": {
+      "id": "ring_tutorial",
+      "lines": [
+        { "speaker": "narrator", "text": "En el bolsillo de Orso, el anillo de alquimia se abre y empieza a girar." },
+        { "speaker": "narrator", "text": "Cuatro ingredientes en círculo: sal, ceniza, musgo, ámbar." },
+        { "speaker": "hero", "text": "El anillo de Eusèbe. Mismo peso, mismo chirrido. Qué cosa más rara." },
+        { "speaker": "narrator", "text": "Dos ingredientes mezclados dan una resina. Cada resina tiene su uso." }
+      ],
+      "choices": [
+        { "text": "Recuérdame las recetas.", "next": "ring_recipes", "set": ["ring_seen"] },
+        { "text": "Entendido. Me apaño solo.", "next": "ring_done", "set": ["ring_seen"] }
+      ],
+      "set": ["ring_seen"]
+    },
+    "ring_recipes": {
+      "id": "ring_recipes",
+      "lines": [
+        { "speaker": "narrator", "text": "Ámbar y sal: resina de claridad. Reaviva y repara los faroles." },
+        { "speaker": "narrator", "text": "Musgo y sal: resina de lentitud. Vuelve pesado lo que toca." },
+        { "speaker": "narrator", "text": "Ceniza y ámbar: resina de resguardo. Protege a quien la lleva." },
+        { "speaker": "hero", "text": "Para el espigón necesito claridad. Sal y ámbar. Hasta ahí, voy bien." }
+      ],
+      "next": "ring_done"
+    },
+    "ring_done": {
+      "id": "ring_done",
+      "lines": [
+        { "speaker": "hero", "text": "Un grano de sal, una gota de ámbar. Mis dedos se acuerdan mejor que mi cabeza." },
+        { "speaker": "fox", "text": "Wip." }
+      ]
+    },
+    "zone_marais_sel_enter": {
+      "id": "zone_marais_sel_enter",
+      "lines": [
+        { "speaker": "narrator", "text": "La marisma de sal. El agua está lisa como un espejo que ha visto demasiado." },
+        { "speaker": "narrator", "text": "Los juncos susurran. Bajo el blanco de los cristales, el ámbar duerme en vetas." },
+        { "speaker": "hero", "text": "Huele a sal, a cieno y a mal humor. Como en casa de mi tía." },
+        { "speaker": "fox", "text": "Wip ?" },
+        { "speaker": "narrator", "text": "Brindille avanza con la cola en alto. Aquí, cada paso puede ser el último en seco." },
+        { "speaker": "hero", "text": "Quédate cerca. Y si algo me come, dile que sé fatal." }
+      ],
+      "set": ["marais_entered"]
+    },
+    "lamp_weak": {
+      "id": "lamp_weak",
+      "lines": [
+        { "speaker": "narrator", "text": "El farol del espigón chisporrotea. Su llama de ámbar es flaca, casi avergonzada." },
+        { "speaker": "hero", "text": "Pobrecita. Tú también toses." },
+        { "speaker": "narrator", "text": "Le falta claridad. Una resina bien dosificada, vertida en su cuba, la reavivaría." },
+        { "speaker": "hero", "text": "Sal y ámbar. Abre el anillo, Orso. Esto no se hace solo." },
+        { "speaker": "fox", "text": "Hmf." }
+      ]
+    },
+    "lamp_restored": {
+      "id": "lamp_restored",
+      "lines": [
+        { "speaker": "narrator", "text": "La resina se desliza en la cuba. Un instante, nada. Luego el ámbar despierta." },
+        { "speaker": "narrator", "text": "La luz sube, cálida y dorada. La bruma retrocede un paso sobre el muelle." },
+        { "speaker": "hero", "text": "Ya está. Nada mal, para un señor mayor." },
+        { "speaker": "narrator", "text": "En el ámbar pasa una imagen: un hombre que enciende este mismo farol, hace mucho." },
+        { "speaker": "hero", "text": "¿Eusèbe? No. Una impresión. Los faroles recuerdan a quien los enciende." },
+        { "speaker": "fox", "text": "Wip." },
+        { "speaker": "hero", "text": "Sí, sí. Lo fácil ya está hecho. Lo noto en la espalda." }
+      ],
+      "set": ["lamp_lit"]
+    },
+    "hero_idle_1": {
+      "id": "hero_idle_1",
+      "lines": [
+        { "speaker": "hero", "text": "Mi espalda me cuenta la historia de cada escalón. Es muy charlatana." }
+      ]
+    },
+    "hero_idle_2": {
+      "id": "hero_idle_2",
+      "lines": [
+        { "speaker": "hero", "text": "De joven subía estas escaleras de dos en dos. Ahora las cuento." }
+      ]
+    },
+    "hero_idle_3": {
+      "id": "hero_idle_3",
+      "lines": [
+        { "speaker": "hero", "text": "Una ronda, solo una. ¿Cuántas veces lo he dicho esta mañana?" }
+      ]
+    }
+  }
+}

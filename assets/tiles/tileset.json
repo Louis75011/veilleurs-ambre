@@ -1,0 +1,102 @@
+{
+  "tileSize": 16,
+  "columns": 8,
+  "tiles": {
+    "water": {
+      "index": 0,
+      "solid": true
+    },
+    "water2": {
+      "index": 1,
+      "solid": true
+    },
+    "sand": {
+      "index": 2,
+      "solid": false
+    },
+    "grass": {
+      "index": 3,
+      "solid": false
+    },
+    "grass2": {
+      "index": 4,
+      "solid": false
+    },
+    "planks": {
+      "index": 5,
+      "solid": false
+    },
+    "planks2": {
+      "index": 6,
+      "solid": false
+    },
+    "stone": {
+      "index": 7,
+      "solid": false
+    },
+    "wall": {
+      "index": 8,
+      "solid": true
+    },
+    "roof": {
+      "index": 9,
+      "solid": true
+    },
+    "door": {
+      "index": 10,
+      "solid": false
+    },
+    "marsh": {
+      "index": 11,
+      "solid": false
+    },
+    "reed": {
+      "index": 12,
+      "solid": true
+    },
+    "lamp": {
+      "index": 13,
+      "solid": true
+    },
+    "lamp_lit": {
+      "index": 14,
+      "solid": true
+    },
+    "crate": {
+      "index": 15,
+      "solid": true
+    },
+    "sand2": {
+      "index": 16,
+      "solid": false
+    },
+    "stone2": {
+      "index": 17,
+      "solid": false
+    },
+    "wall_window": {
+      "index": 18,
+      "solid": true
+    },
+    "roof_ridge": {
+      "index": 19,
+      "solid": true
+    },
+    "marsh2": {
+      "index": 20,
+      "solid": false
+    },
+    "grass_flowers": {
+      "index": 21,
+      "solid": false
+    },
+    "barrel": {
+      "index": 22,
+      "solid": true
+    },
+    "signpost": {
+      "index": 23,
+      "solid": true
+    }
+  }
+}

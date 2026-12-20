@@ -1,0 +1,29 @@
+{
+  "id": "hud",
+  "file": "ui/hud.png",
+  "frameW": 16,
+  "frameH": 16,
+  "animations": {
+    "heart_full": {
+      "frames": [
+        0
+      ],
+      "fps": 1,
+      "loop": false
+    },
+    "heart_empty": {
+      "frames": [
+        1
+      ],
+      "fps": 1,
+      "loop": false
+    },
+    "heart_half": {
+      "frames": [
+        2
+      ],
+      "fps": 1,
+      "loop": false
+    }
+  }
+}

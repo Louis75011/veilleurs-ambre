@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "fallback": "silence",
+  "tracks": [
+    { "id": "ambrelune", "zone": "ambrelune", "file": "ambrelune.wav", "loop": true, "loopStart": 0, "loopEnd": 40, "fadeInMs": 1200, "fadeOutMs": 1000, "volume": 0.7 },
+    { "id": "marais_sel", "zone": "marais_sel", "file": "marais_sel.wav", "loop": true, "loopStart": 0, "loopEnd": 40, "fadeInMs": 1500, "fadeOutMs": 1500, "volume": 0.65 },
+    { "id": "phare_nord", "zone": "phare_nord", "file": "phare_nord.wav", "loop": true, "loopStart": 0, "loopEnd": 40, "fadeInMs": 1500, "fadeOutMs": 1200, "volume": 0.7 },
+    { "id": "boss_default", "zone": "boss_default", "file": "boss_default.wav", "loop": true, "loopStart": 0, "loopEnd": 30, "fadeInMs": 600, "fadeOutMs": 800, "volume": 0.6 }
+  ]
+}
