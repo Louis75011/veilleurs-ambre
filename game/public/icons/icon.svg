@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="nuit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1430"/><stop offset="1" stop-color="#05060a"/></linearGradient>
+    <radialGradient id="lueur" cx="50%" cy="42%" r="50%"><stop offset="0" stop-color="#ffb347" stop-opacity=".75"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#nuit)"/>
+  <circle cx="256" cy="215" r="210" fill="url(#lueur)"/>
+  <path d="M256 120 L320 175 L320 285 L192 285 L192 175 Z" fill="#ffb347" stroke="#3b2410" stroke-width="12" stroke-linejoin="round"/>
+  <path d="M256 150 L292 190 L292 270 L220 270 L220 190 Z" fill="#ffe29a"/>
+  <rect x="170" y="285" width="172" height="22" rx="6" fill="#3b2410"/>
+  <rect x="244" y="307" width="24" height="130" fill="#3b2410"/>
+  <rect x="200" y="437" width="112" height="20" rx="6" fill="#3b2410"/>
+  <path d="M256 100 V120" stroke="#3b2410" stroke-width="12" stroke-linecap="round"/>
+</svg>

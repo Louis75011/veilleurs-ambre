@@ -8,6 +8,7 @@ type Pair = { fr: string; es: string };
 export const UI = {
   title: { fr: "VEILLEURS D'AMBRE", es: "GUARDIANES DEL ÁMBAR" },
   press: { fr: "Appuyez sur une touche", es: "Pulsa una tecla" },
+  hub: { fr: "Salle de jeux", es: "Sala de juegos" },
   controls: {
     fr: "ZQSD/flèches : bouger   Espace : agir   E/Maj : anneau   F : compagnon   L : langue",
     es: "ZQSD/flechas: mover   Espacio: actuar   E/Mayús: anillo   F: compañera   L: idioma",

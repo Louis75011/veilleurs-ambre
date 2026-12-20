@@ -1,0 +1,16 @@
+{
+  "name": "Veilleurs d'Ambre",
+  "short_name": "Ambre",
+  "description": "Action-aventure 2D en vue de dessus : Orso, ancien allumeur de réverbères, et sa renarde Brindille repoussent la Brume à Ambrelune.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "landscape",
+  "background_color": "#05060a",
+  "theme_color": "#05060a",
+  "lang": "fr",
+  "icons": [
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

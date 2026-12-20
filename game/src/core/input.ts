@@ -1,8 +1,10 @@
 import type { Renderer } from "./renderer";
 
-export type Action = "up" | "down" | "left" | "right" | "confirm" | "cancel" | "ring" | "lang" | "wait";
+export type Action = "up" | "down" | "left" | "right" | "confirm" | "cancel" | "ring" | "lang" | "wait" | "fullscreen" | "hub";
 
 const BIND: Record<Action, readonly string[]> = {
+  fullscreen: ["F10", "pad10"],
+  hub: ["g", "pad8"],
   up: ["ArrowUp", "z", "w", "padUp"],
   down: ["ArrowDown", "s", "padDown"],
   left: ["ArrowLeft", "q", "a", "padLeft"],

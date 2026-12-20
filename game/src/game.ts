@@ -12,7 +12,11 @@ import { DialogueSystem } from "./systems/dialogue";
 import { Hud } from "./systems/hud";
 import { type Ingredient, Inventory, type Resin } from "./systems/inventory";
 import { RingMenu } from "./systems/ring";
+import { HUB_URL, VERSION } from "./version";
 import { type GameApi, type Persist, World } from "./world";
+
+/** Bouton « Salle de jeux » de l'écran-titre (coordonnées logiques 320x180). */
+const HUB_BTN = { x: VIEW_W / 2 - 46, y: 126, w: 92, h: 15 };
 
 type Mode = "loading" | "title" | "play" | "gameover";
 
@@ -208,10 +212,17 @@ export class Game implements GameApi {
     if (this.mode === "loading") return;
 
     if (input.pressed("lang")) i18n.toggle();
+    if (input.pressed("fullscreen")) this.toggleFullscreen();
 
     if (this.mode === "title") {
       if (this.world) this.world.time += rdt;
-      if (input.anyPressed() && !input.pressed("lang")) this.startGame();
+      const m = input.mouse;
+      const onHub = m.x >= HUB_BTN.x && m.x <= HUB_BTN.x + HUB_BTN.w && m.y >= HUB_BTN.y && m.y <= HUB_BTN.y + HUB_BTN.h;
+      if (input.pressed("hub") || (m.clicked && onHub)) {
+        window.location.href = HUB_URL; // à l'écran-titre il n'y a rien à perdre : pas d'avertissement
+        return;
+      }
+      if (input.anyPressed() && !input.pressed("lang") && !input.pressed("fullscreen")) this.startGame();
       return;
     }
 
@@ -222,6 +233,14 @@ export class Game implements GameApi {
     }
 
     this.updatePlay(rdt);
+  }
+
+  private toggleFullscreen(): void {
+    if (document.fullscreenElement) {
+      void document.exitFullscreen().catch(() => undefined);
+    } else {
+      void document.documentElement.requestFullscreen?.().catch(() => undefined);
+    }
   }
 
   private startGame(): void {
@@ -363,7 +382,16 @@ export class Game implements GameApi {
     if (Math.floor(this.clock * 1.6) % 2 === 0) {
       r.text(tr(UI.press), VIEW_W / 2, 112, { size: 9, color: "#ffffff", align: "center", bold: true });
     }
+    const m = this.input.mouse;
+    const hover = m.x >= HUB_BTN.x && m.x <= HUB_BTN.x + HUB_BTN.w && m.y >= HUB_BTN.y && m.y <= HUB_BTN.y + HUB_BTN.h;
+    g.fillStyle = hover ? "rgba(255,210,122,0.28)" : "rgba(4,6,20,0.6)";
+    g.fillRect(HUB_BTN.x, HUB_BTN.y, HUB_BTN.w, HUB_BTN.h);
+    g.strokeStyle = hover ? "#ffd27a" : "#b8a888";
+    g.lineWidth = 1;
+    g.strokeRect(HUB_BTN.x + 0.5, HUB_BTN.y + 0.5, HUB_BTN.w - 1, HUB_BTN.h - 1);
+    r.text(`${tr(UI.hub)} [G]`, VIEW_W / 2, HUB_BTN.y + 4, { size: 6, color: hover ? "#ffffff" : "#e8c070", align: "center", bold: true });
     r.text(tr(UI.controls), VIEW_W / 2, VIEW_H - 12, { size: 5, color: "#c0c0d4", align: "center" });
+    r.text(`v${VERSION}   F10 : plein écran`, 6, 6, { size: 5, color: "#9a9ab0", align: "left" });
     r.text(`[L] ${i18n.lang.toUpperCase()}`, VIEW_W - 6, 6, { size: 7, color: "#e8c070", align: "right", bold: true });
   }
 

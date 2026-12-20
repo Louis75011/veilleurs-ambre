@@ -1,5 +1,7 @@
 # Veilleurs d'Ambre
 
+**Jouer en ligne : https://veilleurs-ambre.vercel.app**
+
 Action-aventure 2D vue de dessus, jouable dans le navigateur. Jeu **original** : histoire, personnages, pixel-art et musique créés de zéro (TypeScript + HTML5 Canvas + Vite).
 
 ## Lancer le jeu
@@ -39,6 +41,8 @@ npm run build       # version de production dans game/dist
 | Dans l'anneau : choisir / valider / fermer | direction ou souris / Espace ou clic / E, Maj ou Échap |
 | Compagnon : attendre / suivre | F (manette : Y) |
 | Langue FR / ES | L |
+| Plein écran | F10 (manette : clic du stick gauche) |
+| Écran-titre : retour à la salle de jeux | G, clic sur le bouton (manette : Select) |
 
 La manette est codée mais n'a pas encore été testée.
 
@@ -99,7 +103,28 @@ python tools/gen_music.py --check  # mesures sur les WAV
 
 Vous pouvez remplacer une musique par votre propre fichier `.ogg` ou `.mp3` en l'ajoutant dans `audio/` et en modifiant `audio/tracks.json` (voir `audio/README.md`).
 
+## Installation comme application (PWA)
+
+Le jeu est installable depuis Chrome ou Edge (icône d'installation dans la barre d'adresse) et se recharge hors connexion une fois visité : le service worker (`game/public/sw.js`) préfère la version en ligne et garde le reste en cache. Version affichée sur l'écran-titre, plein écran avec F10.
+
+## Mise en ligne
+
+Le dépôt est déployé sur Vercel avec `vercel.json` (racine du dépôt) : installation `cd game && npm install`, compilation `cd game && npm run build`, sortie `game/dist`. Chaque `git push` sur `main` redéploie. Contrôle de l'adresse publiée :
+
+```bash
+node tools/en_ligne.mjs https://veilleurs-ambre.vercel.app
+```
+
+`tools/captures.mjs` (serveur de développement requis) et `tools/images.mjs` refont les captures, la bannière de partage et les photos du portail.
+
+## Licence
+
+MIT, Louis Rouanet (arx-systema.fr). Voir `LICENSE`.
+
 ## Limites connues
+
+- Pas encore de menu Pause (Échap, volumes, difficulté, retour à la salle de jeux en partie) : seul l'écran-titre a le bouton « Salle de jeux ».
+- Pas de commandes tactiles à l'écran.
 
 - Prototype : deux zones, l'acte 1 n'est pas complet.
 - Les musiques et effets sonores ont été vérifiés par mesures, pas à l'oreille.
