@@ -41,7 +41,7 @@ export class Hud {
     // cœurs
     for (let i = 0; i < hero.maxHp; i++) {
       const full = i < hero.hp;
-      const x = 6 + i * 9;
+      const x = Math.max(6, r.corner) + i * 9;
       const y = 6;
       for (let row = 0; row < HEART.length; row++) {
         const line = HEART[row] as string;
@@ -56,7 +56,7 @@ export class Hud {
     }
 
     // ingrédients et résines
-    let x = VIEW_W - 6;
+    let x = VIEW_W - (document.body.classList.contains("tact-on") ? Math.max(6, r.corner) : 6);
     const y = 4;
     const items = [...RESINS.filter((k) => inv.resins[k] > 0).map((k) => ({ k, n: inv.resins[k] })), ...INGREDIENTS.map((k) => ({ k, n: inv.ingredients[k] })).reverse()];
     // affichage de droite à gauche : résines (si stock), puis ambre, mousse, cendre, sel

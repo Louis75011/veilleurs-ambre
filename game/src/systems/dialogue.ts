@@ -202,6 +202,11 @@ export class DialogueSystem {
     if (nxt) this.start(nxt.id, nxt.onEnd);
   }
 
+  /** Abandonne le dialogue sans poser ses flags (retour au titre). */
+  cancel(): void {
+    this.active = false;
+  }
+
   update(dt: number, input: Input, r: Renderer): void {
     if (!this.active) return;
     this.blink += dt;

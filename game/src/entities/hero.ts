@@ -10,6 +10,7 @@ const HIT_TO = 0.22;
 
 export class Hero extends Entity {
   hp = 5;
+  /** Cœurs, réglés par la difficulté (systems/salle.ts). */
   maxHp = 5;
   facing: Dir = "down";
   invuln = 0;

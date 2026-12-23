@@ -1,4 +1,5 @@
 import { audio } from "../systems/audio";
+import { LEVELS, Salle } from "../systems/salle";
 import { type Rect, dist, rand } from "../core/util";
 import type { World } from "../world";
 import { Entity, drawShadow } from "./entity";
@@ -24,6 +25,7 @@ export class Brumeron extends Entity {
 
   constructor(x: number, y: number, key: string) {
     super(x, y);
+    this.hp = LEVELS[Salle.difficulty()].brumeron;
     this.key = key;
     this.hw = 6;
     this.hh = 7;

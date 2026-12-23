@@ -12,6 +12,7 @@ Ambrelune est un port de sel dont les lanternes d'ambre tiennent la **Brume** à
 - FR et ES : mêmes ids de dialogue, mêmes clés, dans les deux fichiers.
 - Chaque agent ne touche QUE les fichiers de son périmètre.
 - Pas de dépendance npm hors `vite` et `typescript`.
+- `game/public/{intro,socle,tactile}.js` sont des copies des fichiers communs de la salle de jeux (`salle-de-jeux-louis/commun/`) : ne pas les modifier ici. Le pont est `game/src/systems/salle.ts`.
 
 ## Périmètres (propriétaires de fichiers)
 | Axe | Fichiers possédés |

@@ -34,7 +34,40 @@ export const UI = {
     es: "Dirección/ratón: elegir   Espacio/clic: validar   E/Esc: cerrar",
   },
   hp: { fr: "PV", es: "PV" },
+  demo: { fr: "Démonstration : deux zones", es: "Demostración: dos zonas" },
 } satisfies Record<string, Pair>;
+
+interface StepText { title: string; text: string; ok?: string }
+
+/** Bulles « Comment jouer », montrées au premier départ puis depuis le menu Pause. */
+export const GUIDE: Record<Lang, readonly StepText[]> = {
+  fr: [
+    { title: "Orso et sa perche", text: "ZQSD ou les flèches pour marcher (stick à la manette). Espace (A) agit, parle et frappe." },
+    { title: "L'anneau d'alchimie", text: "E ou Maj (X) ouvre l'anneau : le temps ralentit, choisissez deux ingrédients ou une résine. Sel et ambre ravivent une lanterne." },
+    { title: "Brindille", text: "La renarde flaire les ingrédients cachés et mord la Brume. F (Y) lui demande d'attendre ou de suivre." },
+    { title: "Pause et réglages", text: "Échap (Start) : volumes, difficulté, commandes, retour à la salle. L change la langue." },
+  ],
+  es: [
+    { title: "Orso y su pértiga", text: "WASD o las flechas para andar (stick en el mando). Espacio (A) actúa, habla y golpea." },
+    { title: "El anillo de alquimia", text: "E o Mayús (X) abre el anillo: el tiempo se ralentiza, elige dos ingredientes o una resina. Sal y ámbar avivan una linterna." },
+    { title: "Brindille", text: "La zorra olfatea ingredientes ocultos y muerde la Bruma. F (Y) le pide que espere o que te siga." },
+    { title: "Pausa y ajustes", text: "Esc (Start): volúmenes, dificultad, controles, volver a la sala. L cambia el idioma." },
+  ],
+};
+
+/** Fin de la démonstration : lanterne ravivée et marais de sel atteint. */
+export const DEMO_END: Record<Lang, readonly StepText[]> = {
+  fr: [
+    { title: "Une lanterne de plus", text: "Derrière Orso, le port d'Ambrelune luit de nouveau. Devant lui, le marais de sel, et la Brume qui recule d'un pas." },
+    { title: "Lux in tenebris lucet", text: "« La lumière luit dans les ténèbres » (Jean, 1). Orso n'a jamais su le latin, mais il a passé sa vie à le dire avec une perche." },
+    { title: "Fin de la démonstration", text: "La route du phare du nord s'ouvrira plus tard. Vous pouvez continuer à explorer le port et le marais.", ok: "Continuer" },
+  ],
+  es: [
+    { title: "Una linterna más", text: "Detrás de Orso, el puerto de Ambrelune vuelve a brillar. Delante, la marisma de sal, y la Bruma que retrocede un paso." },
+    { title: "Lux in tenebris lucet", text: "«La luz brilla en las tinieblas» (Juan, 1). Orso nunca supo latín, pero pasó la vida diciéndolo con una pértiga." },
+    { title: "Fin de la demostración", text: "El camino del faro del norte se abrirá más adelante. Puedes seguir explorando el puerto y la marisma.", ok: "Continuar" },
+  ],
+};
 
 export const ZONE_NAMES: Record<string, Pair> = {
   ambrelune: { fr: "Ambrelune", es: "Ambrelune" },

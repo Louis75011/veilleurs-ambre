@@ -1,3 +1,4 @@
+import { Salle } from "./systems/salle";
 import type { Assets } from "./core/assets";
 import { flags } from "./core/flags";
 import { UI, tr } from "./core/strings";
@@ -231,6 +232,7 @@ export class World {
       if (!e.dead) continue;
       this.enemies.splice(i, 1);
       this.persist.defeated.add(e.key);
+      Salle.add("brumerons");
       this.addFx(e.x, e.y - 8, 18, "rgba(150,120,200,0.8)", 0.5);
       if (Math.random() < 0.6) {
         const kind = pick<Ingredient>(["salt", "ash", "moss", "amber", "salt", "ash"]);

@@ -14,6 +14,7 @@ export interface AudioApi {
   playZone(zone: string): Promise<void>;
   stop(fadeMs?: number): void;
   setVolume(v: number): void; // 0..1, musique
+  setSfxVolume(v: number): void; // 0..1, effets
   sfx(name: SfxName): void; // effets synthétisés, sans fichier
 }
 
@@ -31,6 +32,7 @@ let ctx: AudioContext | null = null;
 let musicBus: GainNode | null = null; // volume utilisateur (musique)
 let sfxBus: GainNode | null = null;
 let musicVolume = 0.8;
+let sfxVolume = 0.8;
 
 let tracksPromise: Promise<TrackDef[]> | null = null;
 const bufferCache = new Map<string, Promise<AudioBuffer | null>>();
@@ -345,7 +347,7 @@ export const audio: AudioApi = {
         musicBus.gain.value = musicVolume;
         musicBus.connect(ctx.destination);
         sfxBus = ctx.createGain();
-        sfxBus.gain.value = 0.8;
+        sfxBus.gain.value = sfxVolume;
         sfxBus.connect(ctx.destination);
       }
       if (ctx.state === "suspended") await ctx.resume();
@@ -378,6 +380,15 @@ export const audio: AudioApi = {
       }
     } catch (e) {
       warn("stop a échoué", e);
+    }
+  },
+
+  setSfxVolume(v: number) {
+    try {
+      sfxVolume = clamp01(v);
+      if (ctx && sfxBus) sfxBus.gain.setTargetAtTime(sfxVolume, ctx.currentTime, 0.03);
+    } catch (e) {
+      warn("setSfxVolume a échoué", e);
     }
   },
 

@@ -2,18 +2,19 @@ import type { Renderer } from "./renderer";
 
 export type Action = "up" | "down" | "left" | "right" | "confirm" | "cancel" | "ring" | "lang" | "wait" | "fullscreen" | "hub";
 
+/** Touches lues par position physique (e.code) : KeyW est Z sur un clavier AZERTY, KeyA est Q. */
 const BIND: Record<Action, readonly string[]> = {
   fullscreen: ["F10", "pad10"],
-  hub: ["g", "pad8"],
-  up: ["ArrowUp", "z", "w", "padUp"],
-  down: ["ArrowDown", "s", "padDown"],
-  left: ["ArrowLeft", "q", "a", "padLeft"],
-  right: ["ArrowRight", "d", "padRight"],
+  hub: ["KeyG", "pad8"],
+  up: ["ArrowUp", "KeyW", "padUp"],
+  down: ["ArrowDown", "KeyS", "padDown"],
+  left: ["ArrowLeft", "KeyA", "padLeft"],
+  right: ["ArrowRight", "KeyD", "padRight"],
   confirm: ["Space", "Enter", "NumpadEnter", "pad0"],
   cancel: ["Escape", "pad1"],
-  ring: ["ShiftLeft", "ShiftRight", "e", "pad2", "pad7"],
-  lang: ["l", "pad4", "pad5"],
-  wait: ["f", "pad3"],
+  ring: ["ShiftLeft", "ShiftRight", "KeyE", "pad2", "pad7"],
+  lang: ["KeyL", "pad4", "pad5"],
+  wait: ["KeyF", "pad3"],
 };
 
 const PREVENT = new Set(["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space", "Tab"]);
@@ -30,15 +31,14 @@ export class Input {
     window.addEventListener("keydown", (e) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       if (PREVENT.has(e.code)) e.preventDefault();
-      const names = [e.code, e.key.toLowerCase()];
       if (!e.repeat) {
-        for (const n of names) this.just.add(n);
+        this.just.add(e.code);
         this.anyJust = true;
       }
-      for (const n of names) this.down.add(n);
+      this.down.add(e.code);
     });
     window.addEventListener("keyup", (e) => {
-      for (const n of [e.code, e.key.toLowerCase()]) this.down.delete(n);
+      this.down.delete(e.code);
       if (e.key === "Shift") {
         this.down.delete("ShiftLeft");
         this.down.delete("ShiftRight");
@@ -98,6 +98,11 @@ export class Input {
     }
     for (const n of this.padPrev) if (!now.has(n)) this.down.delete(n);
     this.padPrev = now;
+  }
+
+  /** Oublie les touches tenues (menu commun ouvert : leur relâchement ne nous parvient pas toujours). */
+  release(): void {
+    this.down.clear();
   }
 
   endFrame(): void {

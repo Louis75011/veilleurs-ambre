@@ -23,6 +23,7 @@ export class Renderer {
   scale = 1;
   ox = 0;
   oy = 0;
+  corner = 0;
 
   constructor(canvas: HTMLCanvasElement) {
     this.canvas = canvas;
@@ -31,17 +32,25 @@ export class Renderer {
     this.ctx = ctx;
     this.resize();
     window.addEventListener("resize", () => this.resize());
+    // Les commandes tactiles réduisent la page en hauteur sans changer la fenêtre.
+    if (typeof ResizeObserver === "function") new ResizeObserver(() => this.resize()).observe(canvas);
   }
 
   resize(): void {
     const dpr = window.devicePixelRatio || 1;
-    const w = Math.max(1, Math.floor(window.innerWidth * dpr));
-    const h = Math.max(1, Math.floor(window.innerHeight * dpr));
+    const w = Math.max(1, Math.floor((this.canvas.clientWidth || window.innerWidth) * dpr));
+    const h = Math.max(1, Math.floor((this.canvas.clientHeight || window.innerHeight) * dpr));
+    if (this.canvas.width === w && this.canvas.height === h) return;
     this.canvas.width = w;
     this.canvas.height = h;
-    this.scale = Math.max(1, Math.floor(Math.min(w / VIEW_W, h / VIEW_H)));
+    // Échelle entière sur grand écran ; sur un petit, remplir vaut mieux que garder des pixels exacts.
+    const fit = Math.min(w / VIEW_W, h / VIEW_H);
+    this.scale = fit >= 3 ? Math.floor(fit) : Math.max(0.5, fit);
     this.ox = Math.floor((w - VIEW_W * this.scale) / 2);
     this.oy = Math.floor((h - VIEW_H * this.scale) / 2);
+    // Place prise dans les coins hauts par les boutons de la page (pause, plein écran tactile), en unités logiques.
+    const corner = 50 * dpr;
+    this.corner = this.oy > corner ? 0 : Math.max(0, (corner - this.ox) / this.scale);
   }
 
   begin(): void {

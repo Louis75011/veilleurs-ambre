@@ -1,0 +1,19 @@
+{
+  "depot": "veilleurs-ambre",
+  "titre": "Veilleurs d'Ambre",
+  "simili": "Simili de Secret of Evermore (Super Nintendo, 1995), en vue de dessus",
+  "url": "https://veilleurs-ambre.vercel.app",
+  "version": "0.3.0",
+  "versionDans": [
+    "game/package.json",
+    "game/src/version.ts",
+    "game/public/sw.js"
+  ],
+  "communs": [
+    "game/public/socle.js",
+    "game/public/intro.js",
+    "game/public/tactile.js"
+  ],
+  "compilation": true,
+  "devise": "Lux in tenebris lucet"
+}

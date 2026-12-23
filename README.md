@@ -42,7 +42,10 @@ npm run build       # version de production dans game/dist
 | Compagnon : attendre / suivre | F (manette : Y) |
 | Langue FR / ES | L |
 | Plein écran | F10 (manette : clic du stick gauche) |
+| Pause, volumes, difficulté, commandes, records | Échap (manette : Start) |
 | Écran-titre : retour à la salle de jeux | G, clic sur le bouton (manette : Select) |
+
+Au toucher : croix à gauche, boutons AGIR, ANNEAU et RENARDE à droite. La difficulté règle les cœurs d'Orso (7, 5 ou 3) et la résistance des Brumerons.
 
 La manette est codée mais n'a pas encore été testée.
 
@@ -122,9 +125,6 @@ node tools/en_ligne.mjs https://veilleurs-ambre.vercel.app
 MIT, Louis Rouanet (arx-systema.fr). Voir `LICENSE`.
 
 ## Limites connues
-
-- Pas encore de menu Pause (Échap, volumes, difficulté, retour à la salle de jeux en partie) : seul l'écran-titre a le bouton « Salle de jeux ».
-- Pas de commandes tactiles à l'écran.
 
 - Prototype : deux zones, l'acte 1 n'est pas complet.
 - Les musiques et effets sonores ont été vérifiés par mesures, pas à l'oreille.

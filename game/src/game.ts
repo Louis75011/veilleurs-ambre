@@ -2,7 +2,7 @@ import { type Assets, loadAssets } from "./core/assets";
 import { flags } from "./core/flags";
 import { Input } from "./core/input";
 import { Renderer } from "./core/renderer";
-import { UI, i18n, tr } from "./core/strings";
+import { DEMO_END, GUIDE, UI, i18n, tr } from "./core/strings";
 import { VIEW_H, VIEW_W, pick } from "./core/util";
 import { Fox } from "./entities/fox";
 import { Hero } from "./entities/hero";
@@ -12,7 +12,8 @@ import { DialogueSystem } from "./systems/dialogue";
 import { Hud } from "./systems/hud";
 import { type Ingredient, Inventory, type Resin } from "./systems/inventory";
 import { RingMenu } from "./systems/ring";
-import { HUB_URL, VERSION } from "./version";
+import { LEVELS, Salle } from "./systems/salle";
+import { VERSION } from "./version";
 import { type GameApi, type Persist, World } from "./world";
 
 /** Bouton « Salle de jeux » de l'écran-titre (coordonnées logiques 320x180). */
@@ -40,6 +41,7 @@ export class Game implements GameApi {
   private timeScale = 1;
   private clock = 0;
   private gameoverT = 0;
+  private guided = false;
   private fade: { phase: "none" | "out" | "in"; a: number; zone: string; spawn: string } = { phase: "none", a: 0, zone: "", spawn: "" };
   private errorsSeen = new Set<string>();
 
@@ -63,6 +65,78 @@ export class Game implements GameApi {
       }
     });
     i18n.onChange((l) => this.hud.toast(l.toUpperCase(), "#e8c070"));
+    this.connectSalle();
+  }
+
+  /** Menu Pause, volumes, difficulté, records et commandes tactiles communs à la salle de jeux. */
+  private connectSalle(): void {
+    Salle.init({
+      id: "veilleurs-ambre",
+      music: true,
+      sfx: true,
+      onVolume: (v: { music: number; sfx: number }) => {
+        audio.setVolume(v.music);
+        audio.setSfxVolume(v.sfx);
+      },
+      difficulty: true,
+      onDifficulty: () => this.applyDifficulty(),
+      toggles: [{ label: "Dialogues en espagnol", get: () => i18n.lang === "es", set: (v: boolean) => i18n.set(v ? "es" : "fr") }],
+      controls: [
+        ["Se déplacer", "ZQSD ou flèches", "stick, croix"],
+        ["Agir, parler, frapper", "Espace, Entrée", "A"],
+        ["Anneau d'alchimie", "E ou Maj", "X"],
+        ["Fermer l'anneau", "Échap", "B"],
+        ["Brindille : attendre, suivre", "F", "Y"],
+        ["Langue FR / ES", "L", "L1, R1"],
+        ["Plein écran", "F10", "clic du stick gauche"],
+      ],
+      onTitle: () => this.backToTitle(),
+      canTitle: () => this.mode === "play" || this.mode === "gameover",
+      leaveWarning: "Votre progression (lanterne, rencontres) est gardée ; les ingrédients en poche seront perdus.",
+      canOpenByKey: () => this.mode !== "loading" && !this.ring.open,
+      canOpenByPad: () => this.mode !== "loading" && !this.ring.open,
+      saveKeys: ["veilleurs-ambre/*"],
+      records: () => [
+        ["Brumerons dissipés", String(Salle.stat("brumerons"))],
+        ["Lanterne d'Ambrelune", flags.has("lamp_lit") ? "ravivée" : "éteinte"],
+        ["Démonstration", flags.has("demo_done") ? "terminée" : "en cours"],
+      ],
+      guide: () => GUIDE[i18n.lang],
+    });
+    Salle.touch({
+      keys: { l: "KeyA", r: "KeyD", u: "KeyW", d: "KeyS" },
+      buttons: [
+        { id: "a", label: "AGIR", code: "Space" },
+        { id: "b", label: "ANNEAU", code: "KeyE" },
+        { id: "c", label: "RENARDE", code: "KeyF" },
+      ],
+      active: () => this.mode === "play",
+    });
+  }
+
+  private applyDifficulty(): void {
+    const h = this.hero;
+    h.maxHp = LEVELS[Salle.difficulty()].hearts;
+    // En jeu, changer de niveau ne soigne pas ; à l'écran-titre, on repart au complet.
+    h.hp = this.mode === "play" ? Math.min(h.hp, h.maxHp) : h.maxHp;
+  }
+
+  private backToTitle(): void {
+    this.dialogue.cancel();
+    this.ring.close();
+    audio.stop(300);
+    this.fade = { phase: "none", a: 0, zone: "", spawn: "" };
+    this.timeScale = 1;
+    this.hero.reset(0, 0);
+    this.buildWorld(START_ZONE, "start");
+    this.mode = "title";
+  }
+
+  /** Une fois la lanterne ravivée et le marais atteint, la démonstration est bouclée (montré une seule fois). */
+  private checkDemoEnd(): void {
+    if (flags.has("demo_done") || !flags.has("lamp_lit") || !flags.has("marais_entered")) return;
+    flags.add("demo_done");
+    Salle.guide(DEMO_END[i18n.lang]);
   }
 
   // ------------------------------------------------------------ cycle de vie
@@ -210,6 +284,10 @@ export class Game implements GameApi {
     this.input.poll(this.renderer);
     const input = this.input;
     if (this.mode === "loading") return;
+    if (Salle.busy()) {
+      input.release();
+      return;
+    }
 
     if (input.pressed("lang")) i18n.toggle();
     if (input.pressed("fullscreen")) this.toggleFullscreen();
@@ -219,10 +297,10 @@ export class Game implements GameApi {
       const m = input.mouse;
       const onHub = m.x >= HUB_BTN.x && m.x <= HUB_BTN.x + HUB_BTN.w && m.y >= HUB_BTN.y && m.y <= HUB_BTN.y + HUB_BTN.h;
       if (input.pressed("hub") || (m.clicked && onHub)) {
-        window.location.href = HUB_URL; // à l'écran-titre il n'y a rien à perdre : pas d'avertissement
+        Salle.goPortal(); // à l'écran-titre il n'y a rien à perdre : pas d'avertissement
         return;
       }
-      if (input.anyPressed() && !input.pressed("lang") && !input.pressed("fullscreen")) this.startGame();
+      if (input.anyPressed() && !input.pressed("lang") && !input.pressed("fullscreen") && !input.pressed("cancel")) this.startGame();
       return;
     }
 
@@ -314,6 +392,15 @@ export class Game implements GameApi {
       }
     }
 
+    if (flags.has("intro_done") && this.fade.phase === "none") {
+      if (!this.guided) {
+        this.guided = true;
+        Salle.firstGuide("main", GUIDE[i18n.lang]);
+        return;
+      }
+      this.checkDemoEnd();
+    }
+
     const d = input.dir();
     w.controls = hero.attacking || hero.hp <= 0 ? { x: 0, y: 0 } : d;
     w.update(rdt * this.timeScale);
@@ -357,7 +444,7 @@ export class Game implements GameApi {
       if (this.mode === "title") {
         this.drawTitle(r);
       } else {
-        this.hud.draw(r, this.hero, this.inv, this.assets, true);
+        this.hud.draw(r, this.hero, this.inv, this.assets, !this.ring.open && !document.body.classList.contains("tact-on"));
         this.ring.draw(r, this.ringHost);
         this.dialogue.draw(r);
       }
@@ -379,6 +466,7 @@ export class Game implements GameApi {
     g.fillRect(0, 0, VIEW_W, VIEW_H);
     r.text(tr(UI.title), VIEW_W / 2, 46, { size: 17, color: "#ffd27a", bold: true, align: "center" });
     r.text("Ambrelune", VIEW_W / 2, 68, { size: 8, color: "#b8a888", align: "center" });
+    r.text(tr(UI.demo), VIEW_W / 2, 82, { size: 6, color: "#b8a888", align: "center", italic: true });
     if (Math.floor(this.clock * 1.6) % 2 === 0) {
       r.text(tr(UI.press), VIEW_W / 2, 112, { size: 9, color: "#ffffff", align: "center", bold: true });
     }
@@ -391,7 +479,7 @@ export class Game implements GameApi {
     g.strokeRect(HUB_BTN.x + 0.5, HUB_BTN.y + 0.5, HUB_BTN.w - 1, HUB_BTN.h - 1);
     r.text(`${tr(UI.hub)} [G]`, VIEW_W / 2, HUB_BTN.y + 4, { size: 6, color: hover ? "#ffffff" : "#e8c070", align: "center", bold: true });
     r.text(tr(UI.controls), VIEW_W / 2, VIEW_H - 12, { size: 5, color: "#c0c0d4", align: "center" });
-    r.text(`v${VERSION}   F10 : plein écran`, 6, 6, { size: 5, color: "#9a9ab0", align: "left" });
+    r.text(`v${VERSION}   F10 : plein écran`, VIEW_W / 2, 6, { size: 5, color: "#9a9ab0", align: "center" });
     r.text(`[L] ${i18n.lang.toUpperCase()}`, VIEW_W - 6, 6, { size: 7, color: "#e8c070", align: "right", bold: true });
   }
 
