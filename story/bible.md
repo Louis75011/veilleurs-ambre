@@ -40,6 +40,11 @@ Flags prévus pour les actes 2 et 3 (pas encore dans les fichiers) : `met_zelie`
 
 ---
 
+### Ce qui est joué (version 0.4)
+La version jouable resserre l'arc en une seule aventure : le port, la lanterne-sœur du marais, puis le Phare Nord. Le boss est **le Souffleur** (§7, déplacé au phare). La fin reprend le mot de veille et la révélation de Brindille ; Zélie, Aurèle et Octavie restent en réserve. Flags ajoutés : `marsh_lamp_lit`, `memory_pole`, `memory_coffee`, `memory_night`.
+
+---
+
 ## 1. Ton et thèmes
 
 **Mélancolie chaleureuse, humour sec.** Le monde vieillit, les choses s'éteignent, mais on y rit en chuchotant et il y a toujours une tasse chaude quelque part. Le narrateur est pince-sans-rire : il observe Orso avec une tendresse moqueuse (« Il ouvre un œil. L'autre suit, par politesse »).

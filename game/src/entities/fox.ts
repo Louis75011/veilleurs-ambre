@@ -182,8 +182,10 @@ export class Fox extends Entity {
     this.history.push({ t: this.time, x: hero.x, y: hero.y });
     while (this.history.length > 2 && (this.history[1] as Sample).t < this.time - 1.5) this.history.shift();
 
+    // Brindille tient les petits Brumerons en respect ; le Souffleur, c'est l'affaire de la perche.
     const foes = w.enemies.filter((e) => !e.dead).map((e) => ({ x: e.x, y: e.y, ref: e as object }));
-    const sniffables = w.pickups.filter((p) => !p.revealed && !p.dead).map((p) => ({ x: p.x, y: p.y, ref: p as object }));
+    // pendant le combat du phare, pas de flair ni de bulle qui interrompe
+    const sniffables = w.boss ? [] : w.pickups.filter((p) => !p.revealed && !p.dead).map((p) => ({ x: p.x, y: p.y, ref: p as object }));
 
     const out = this.brain.update({
       dt,

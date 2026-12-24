@@ -40,6 +40,7 @@ const SHEET_JSON: Record<string, string> = {
   fox: "companion/fox.json",
   brumeron: "enemies/brumeron.json",
   npc_gaspard: "npc/gaspard.json",
+  souffleur: "enemies/souffleur.json",
   ring_icons: "ui/ring.json",
 };
 
@@ -215,18 +216,20 @@ export interface Assets {
   fox: SpriteSheet;
   brumeron: SpriteSheet;
   gaspard: SpriteSheet;
+  souffleur: SpriteSheet;
   icons: SpriteSheet;
   tileset: Tileset;
 }
 
 export async function loadAssets(): Promise<Assets> {
-  const [hero, fox, brumeron, gaspard, icons, tileset] = await Promise.all([
+  const [hero, fox, brumeron, gaspard, souffleur, icons, tileset] = await Promise.all([
     loadSheet("hero"),
     loadSheet("fox"),
     loadSheet("brumeron"),
     loadSheet("npc_gaspard"),
+    loadSheet("souffleur"),
     loadSheet("ring_icons"),
     loadTileset(),
   ]);
-  return { hero, fox, brumeron, gaspard, icons, tileset };
+  return { hero, fox, brumeron, gaspard, souffleur, icons, tileset };
 }

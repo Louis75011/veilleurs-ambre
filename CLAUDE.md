@@ -25,7 +25,7 @@ Ambrelune est un port de sel dont les lanternes d'ambre tiennent la **Brume** à
 ## Contrats d'ids (à respecter à la lettre)
 
 ### Zones (`zone`)
-`ambrelune` (carte test jouable), `marais_sel` (cible d'une transition), `phare_nord` (réservé).
+`ambrelune` (port), `marais_sel` (lanterne des roselières, mur de Brume), `phare_nord` (boss et fin).
 
 ### Tuiles (`assets/tiles/tileset.png` + `tileset.json`, tuiles 16×16)
 `tileset.json` : `{ "tileSize":16, "columns":N, "tiles": { "<nom>": { "index":i, "solid":bool } } }`.

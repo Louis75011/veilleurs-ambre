@@ -15,7 +15,9 @@ export class Gaspard extends Entity implements Interactable {
 
   /** Choisit le dialogue selon la progression. */
   interact(w: World): void {
-    if (flags.has("lamp_lit") && !flags.has("ferry_ready")) {
+    if (flags.has("ending_done")) {
+      w.game.say("npc_gaspard_end");
+    } else if (flags.has("lamp_lit") && !flags.has("ferry_ready")) {
       w.game.say("npc_gaspard_lamp_done", () => flags.add("ferry_ready"));
     } else if (flags.has("met_gaspard")) {
       w.game.say("npc_gaspard_after");

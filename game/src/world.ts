@@ -4,6 +4,7 @@ import { flags } from "./core/flags";
 import { UI, tr } from "./core/strings";
 import { TILE, VIEW_H, VIEW_W, clamp, dist, overlap, pick } from "./core/util";
 import { Brumeron } from "./entities/brumeron";
+import { Souffleur } from "./entities/souffleur";
 import { type Entity, type Interactable } from "./entities/entity";
 import type { Fox } from "./entities/fox";
 import type { Hero } from "./entities/hero";
@@ -12,6 +13,7 @@ import { Gaspard } from "./entities/npc";
 import { Pickup } from "./entities/pickup";
 import type { MapDef } from "./maps/builder";
 import { validateMap } from "./maps";
+import { recipeOf } from "./systems/inventory";
 import type { Ingredient, Inventory } from "./systems/inventory";
 
 export interface GameApi {
@@ -20,6 +22,9 @@ export interface GameApi {
   requestZone(zone: string, spawn: string): void;
   onPickup(kind: Ingredient): void;
   onHeroDead(): void;
+  onGreatLantern(l: Lantern): void;
+  onBossImmune(): void;
+  onBossDown(): void;
 }
 
 export interface Persist {
@@ -72,6 +77,7 @@ function hexToRgb(hex: string): [number, number, number] {
 
 export class World {
   readonly enemies: Brumeron[] = [];
+  boss: Souffleur | null = null;
   readonly pickups: Pickup[] = [];
   readonly npcs: Gaspard[] = [];
   readonly lanterns: Lantern[] = [];
@@ -102,15 +108,23 @@ export class World {
       if (persist.defeated.has(key)) return;
       this.enemies.push(new Brumeron(e.x * TILE + TILE / 2, e.y * TILE + TILE - 2, key));
     });
+    // Jamais d'impasse : si une lanterne reste à raviver et qu'il n'y a plus de quoi préparer
+    // la résine, le sel et l'ambre de la zone réapparaissent.
+    const stuck =
+      map.lanterns.some((l) => l.restorable && !flags.has(l.flag ?? "lamp_lit")) &&
+      inv.resins.resin_light === 0 &&
+      !inv.canBrew(recipeOf("resin_light"));
+
     map.pickups.forEach((p, i) => {
       const key = `${map.id}:p${i}`;
-      if (persist.collected.has(key)) return;
+      if (persist.collected.has(key) && !(stuck && (p.kind === "salt" || p.kind === "amber"))) return;
       this.pickups.push(new Pickup(p.x * TILE + TILE / 2, p.y * TILE + TILE - 3, p.kind, key));
     });
     for (const n of map.npcs) this.npcs.push(new Gaspard(n.x * TILE + TILE / 2, n.y * TILE + TILE - 2));
     for (const l of map.lanterns) {
-      const lit = l.restorable ? flags.has("lamp_lit") : l.lit;
-      this.lanterns.push(new Lantern(l.id, l.x, l.y, lit, l.restorable));
+      const flag = l.flag ?? "lamp_lit";
+      const lit = l.restorable ? flags.has(flag) : l.role === "great" ? flags.has("great_lit") : l.lit;
+      this.lanterns.push(new Lantern(l.id, l.x, l.y, lit, l.restorable, flag, l.role ?? null));
     }
     this.updateCamera(0, true);
 
@@ -135,12 +149,42 @@ export class World {
     return this.assets.tileset.isSolid(t);
   }
 
+  /** Vrai si le point est dans un mur de Brume encore dressé. */
+  private barredAt(px: number, py: number): boolean {
+    for (const b of this.map.barriers ?? []) {
+      if (flags.has(b.until)) continue;
+      if (px >= b.x * TILE && px < (b.x + b.w) * TILE && py >= b.y * TILE && py < (b.y + b.h) * TILE) return true;
+    }
+    return false;
+  }
+
+  /** Brindille et les Brumerons, puis le boss s'il est là. */
+  get foes(): Array<Brumeron | Souffleur> {
+    return this.boss ? [...this.enemies, this.boss] : this.enemies;
+  }
+
+  spawnBoss(): void {
+    const a = this.map.arena;
+    if (!a || this.boss) return;
+    this.boss = new Souffleur(a.boss.x * TILE + TILE / 2, a.boss.y * TILE + TILE - 2);
+    this.addFx(this.boss.x, this.boss.y - 20, 60, "rgba(150,120,200,0.9)", 1.1);
+  }
+
+  summonBrumerons(x: number, y: number, wave: number): void {
+    [-40, 40].forEach((dx, i) => {
+      const nx = this.solidAt(x + dx, y) ? x : x + dx;
+      this.enemies.push(new Brumeron(nx, y, `${this.map.id}:w${wave}-${i}`));
+      this.addFx(nx, y - 8, 18, "rgba(150,120,200,0.8)", 0.5);
+    });
+  }
+
   private boxFree(x: number, y: number, hw: number, hh: number, blockNpc: boolean): boolean {
     const l = x - hw;
     const r = x + hw - 0.01;
     const t = y - hh;
     const b = y - 0.01;
     if (this.solidAt(l, t) || this.solidAt(r, t) || this.solidAt(l, b) || this.solidAt(r, b)) return false;
+    if (this.barredAt(l, t) || this.barredAt(r, t) || this.barredAt(l, b) || this.barredAt(r, b)) return false;
     if (blockNpc) {
       const box = { x: l, y: t, w: hw * 2, h: hh };
       for (const n of this.npcs) if (overlap(box, n.box())) return false;
@@ -192,7 +236,9 @@ export class World {
       }
     };
     for (const n of this.npcs) consider(n);
-    for (const l of this.lanterns) if (l.restorable && !l.lit) consider(l);
+    for (const l of this.lanterns) {
+      if ((l.restorable && !l.lit) || (l.role === "arena" && !l.lit) || (l.role === "great" && !this.boss)) consider(l);
+    }
     return best;
   }
 
@@ -222,7 +268,13 @@ export class World {
     for (const n of this.npcs) n.update(dt);
     for (const l of this.lanterns) l.update(dt);
     for (const e of this.enemies) e.update(dt, this);
+    this.boss?.update(dt, this);
     for (const p of this.pickups) p.update(dt, this);
+    if (this.boss?.dead) {
+      this.addFx(this.boss.x, this.boss.y - 20, 90, "rgba(255,210,120,0.9)", 1.4);
+      this.boss = null;
+      this.game.onBossDown();
+    }
     for (const f of this.fx) f.t += dt;
     this.fx = this.fx.filter((f) => f.t < f.dur);
 
@@ -253,6 +305,16 @@ export class World {
       if (hx >= ex.x && hx < ex.x + ex.w && hy >= ex.y && hy < ex.y + ex.h) {
         this.game.requestZone(ex.to, ex.spawn);
         break;
+      }
+    }
+
+    // premier contact avec le mur de Brume
+    if (!flags.has("seen_mist_wall")) {
+      for (const b of this.map.barriers ?? []) {
+        if (!flags.has(b.until) && dist(this.hero.x, this.hero.y, b.x * TILE, (b.y + b.h / 2) * TILE) < 26) {
+          flags.add("seen_mist_wall");
+          this.game.say("mist_wall");
+        }
       }
     }
 
@@ -315,7 +377,7 @@ export class World {
     }
 
     // entités triées par y
-    const list: Entity[] = [this.hero, this.fox, ...this.npcs, ...this.enemies, ...this.pickups];
+    const list: Entity[] = [this.hero, this.fox, ...this.npcs, ...this.foes, ...this.pickups];
     list.sort((a, b) => a.y - b.y);
     for (const e of list) e.draw(g, this);
 
@@ -337,10 +399,32 @@ export class World {
 
     this.drawDarkness(g, cx, cy);
     this.drawFog(g);
+
+    // le mur de Brume et les sorts du boss restent visibles dans la nuit
+    g.save();
+    g.translate(-cx, -cy);
+    this.drawBarriers(g);
+    this.boss?.drawEffects(g);
+    g.restore();
+  }
+
+  private drawBarriers(g: CanvasRenderingContext2D): void {
+    for (const b of this.map.barriers ?? []) {
+      if (flags.has(b.until)) continue;
+      g.save();
+      g.imageSmoothingEnabled = true;
+      g.globalAlpha = 0.7;
+      for (let i = 0; i < b.h * 3; i++) {
+        const x = b.x * TILE - 14 + Math.sin(this.time * 1.3 + i * 2) * 4;
+        const y = b.y * TILE - 8 + i * (TILE / 3) + Math.cos(this.time + i) * 2;
+        g.drawImage(fogSprite, x, y, 44, 22);
+      }
+      g.restore();
+    }
   }
 
   private drawPrompt(g: CanvasRenderingContext2D, o: Interactable): void {
-    const label = tr(UI.talk);
+    const label = o instanceof Lantern && o.role === "arena" ? `${tr(UI.talk)} : ${tr(UI.relight)}` : tr(UI.talk);
     const x = Math.round(o.x);
     const y = Math.round(o.y - (o instanceof Lantern ? 30 : 40) + Math.sin(this.time * 5));
     g.font = "bold 6px ui-monospace, Consolas, monospace";

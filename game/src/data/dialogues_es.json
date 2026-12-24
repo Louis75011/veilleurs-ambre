@@ -256,6 +256,139 @@
       "lines": [
         { "speaker": "hero", "text": "Una ronda, solo una. ¿Cuántas veces lo he dicho esta mañana?" }
       ]
+    },
+    "mist_wall": {
+      "id": "mist_wall",
+      "lines": [
+        { "speaker": "narrator", "text": "La Bruma cierra el camino del faro, en pie como un muro. No se aparta." },
+        { "speaker": "narrator", "text": "Una linterna hermana vela entre los juncos, muy cerca. Apagada desde hace mucho." },
+        { "speaker": "hero", "text": "Una linterna, un muro de Bruma. Creo que ya sé lo que toca." }
+      ]
+    },
+    "marsh_lamp_weak": {
+      "id": "marsh_lamp_weak",
+      "lines": [
+        { "speaker": "narrator", "text": "La linterna de los juncales está fría. La sal ha blanqueado su cristal." },
+        { "speaker": "hero", "text": "Sal y ámbar, como en el puerto. Aquí aflora el ámbar: la zorra lo encontrará." }
+      ]
+    },
+    "marsh_lamp_restored": {
+      "id": "marsh_lamp_restored",
+      "lines": [
+        { "speaker": "narrator", "text": "El ámbar despierta. Sobre el agua lisa, una segunda llama responde a la primera." },
+        { "speaker": "narrator", "text": "Al nordeste, el muro de Bruma se desploma como una vela sin viento." },
+        { "speaker": "hero", "text": "El faro. Seis años mirándolo de lejos, como quien no quiere la cosa." }
+      ],
+      "set": ["marsh_lamp_lit"]
+    },
+    "zone_phare_enter": {
+      "id": "zone_phare_enter",
+      "lines": [
+        { "speaker": "narrator", "text": "Faro Norte. El viento corta. Arriba, la Gran Linterna está a oscuras." },
+        { "speaker": "hero", "text": "Aquí subió Eusebio la última tarde. Y yo me quedé abajo." },
+        { "speaker": "fox", "text": "Wip." },
+        { "speaker": "narrator", "text": "Brindille conoce el camino. Orso prefiere no preguntarse por qué." }
+      ]
+    },
+    "souffleur_appears": {
+      "id": "souffleur_appears",
+      "lines": [
+        { "speaker": "narrator", "text": "La Bruma se amontona al pie del faro, se hincha, respira. Tiene ojos y apetito." },
+        { "speaker": "hero", "text": "El Soplador. El que se bebe las llamas. Eusebio decía que era una leyenda." },
+        { "speaker": "hero", "text": "También decía que a una leyenda con hambre se le planta la luz delante." },
+        { "speaker": "narrator", "text": "Golpea mientras arda una linterna. Si se las bebe todas, enciende una con la pértiga." },
+        { "speaker": "narrator", "text": "La resina de luz, lanzada cerca de él, lo deslumbra un instante." }
+      ]
+    },
+    "souffleur_falls": {
+      "id": "souffleur_falls",
+      "lines": [
+        { "speaker": "narrator", "text": "El Soplador se deshace. No es un grito: es un largo suspiro de alivio." },
+        { "speaker": "narrator", "text": "Devuelve todo lo que había bebido. Voces, nombres, una canción de salinero." },
+        { "speaker": "hero", "text": "Recuerdos que ya nadie contaba. No me extraña que tuviera hambre." },
+        { "speaker": "fox", "text": "¡Wip!" },
+        { "speaker": "narrator", "text": "La Gran Linterna espera, al pie de la torre." }
+      ]
+    },
+    "great_dormant": {
+      "id": "great_dormant",
+      "lines": [
+        { "speaker": "narrator", "text": "La Gran Linterna está vacía y fría. Algo, muy cerca, se ha quedado con su llama." }
+      ]
+    },
+    "great_choice": {
+      "id": "great_choice",
+      "lines": [
+        { "speaker": "narrator", "text": "No bastará una resina. La Gran Linterna pide lo que pedían los antiguos." },
+        { "speaker": "eusebe", "text": "La palabra de vela, Orso. Una pequeña historia tuya. Dala, y aguantará." },
+        { "speaker": "hero", "text": "Eusebio. Podrías haberlo dicho hace seis años." },
+        { "speaker": "narrator", "text": "Orso busca. Hace mucho que dejó de contar. Vuelve a hacerlo." }
+      ],
+      "choices": [
+        { "text": "«La tarde en que me enseñaste a sostener la pértiga.»", "next": "memory_pole", "set": ["memory_pole"] },
+        { "text": "«El café de Gaspard, en las mañanas de invierno.»", "next": "memory_coffee", "set": ["memory_coffee"] },
+        { "text": "«La noche en que no te seguí.»", "next": "memory_night", "set": ["memory_night"] }
+      ]
+    },
+    "memory_pole": {
+      "id": "memory_pole",
+      "lines": [
+        { "speaker": "hero", "text": "Yo tenía veinte años. Me corregiste la mano tres veces, sin suspirar ni una." },
+        { "speaker": "eusebe", "text": "Cuatro. La cuarta no la viste." }
+      ],
+      "next": "great_brindille"
+    },
+    "memory_coffee": {
+      "id": "memory_coffee",
+      "lines": [
+        { "speaker": "hero", "text": "Es imbebible. Llevo veinte años bebiéndolo. Es mi casa, y ya está." },
+        { "speaker": "eusebe", "text": "Imbebible, en efecto. Estás dando algo muy sólido." }
+      ],
+      "next": "great_brindille"
+    },
+    "memory_night": {
+      "id": "memory_night",
+      "lines": [
+        { "speaker": "hero", "text": "Tú subiste. Yo tuve miedo. Dije que me dolían las rodillas." },
+        { "speaker": "eusebe", "text": "De verdad te dolían las rodillas. Y alguien tenía que ocuparse de lo que viniera." }
+      ],
+      "next": "great_brindille"
+    },
+    "great_brindille": {
+      "id": "great_brindille",
+      "lines": [
+        { "speaker": "narrator", "text": "El ámbar toma la palabra y la guarda. La llama sube de golpe, alta y franca." },
+        { "speaker": "narrator", "text": "Brindille se sienta en la luz. Su cola late al mismo ritmo que la voz." },
+        { "speaker": "eusebe", "text": "La hice con el último recuerdo que me quedaba. Era para volver a encontrarte." },
+        { "speaker": "hero", "text": "Así que eras tú quien tiraba de mi manta." },
+        { "speaker": "eusebe", "text": "Es ella. Yo nunca habría tenido tanta paciencia." }
+      ],
+      "next": "great_epilogue"
+    },
+    "great_epilogue": {
+      "id": "great_epilogue",
+      "lines": [
+        { "speaker": "narrator", "text": "Desde Ambrelune se ve el faro. Una a una, las ventanas se abren." },
+        { "speaker": "narrator", "text": "Un abad de paso, linterna en mano, se detiene al pie de la torre." },
+        { "speaker": "abbe", "text": "La luz que se recibe se transmite, hijo mío. Toma un aprendiz." },
+        { "speaker": "hero", "text": "Un aprendiz. ¿Y mi jubilación, padre?" },
+        { "speaker": "abbe", "text": "La probaste seis años. No te sentaba bien." },
+        { "speaker": "fox", "text": "Wip." }
+      ]
+    },
+    "great_after": {
+      "id": "great_after",
+      "lines": [
+        { "speaker": "narrator", "text": "La Gran Linterna arde en silencio. Ya no necesita que la miren." }
+      ]
+    },
+    "npc_gaspard_end": {
+      "id": "npc_gaspard_end",
+      "lines": [
+        { "speaker": "gaspard", "text": "¿Ves el faro? Yo también. He llorado un poco. Es la sal." },
+        { "speaker": "hero", "text": "Te debo una travesía contada. Siéntate, va para largo." },
+        { "speaker": "gaspard", "text": "Por fin. Voy a hacer café." }
+      ]
     }
   }
 }

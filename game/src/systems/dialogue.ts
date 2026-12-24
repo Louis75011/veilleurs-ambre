@@ -13,6 +13,8 @@ const SPEAKERS: Record<string, { name: string; color: string }> = {
   hero: { name: "Orso", color: "#8ec7ff" },
   fox: { name: "Brindille", color: "#ffb060" },
   gaspard: { name: "Gaspard", color: "#9be08a" },
+  eusebe: { name: "Eusèbe", color: "#ffd27a" },
+  abbe: { name: "Un abbé de passage", color: "#d8c8ff" },
   narrator: { name: "", color: "#cfcfcf" },
 };
 
@@ -26,7 +28,7 @@ interface Queued {
 
 function speakerInfo(id: string): { name: string; color: string } {
   const s = SPEAKERS[id];
-  if (s) return s;
+  if (s) return id === "abbe" && i18n.lang === "es" ? { ...s, name: "Un abad de paso" } : s;
   return { name: id ? id.charAt(0).toUpperCase() + id.slice(1) : "", color: "#e0e0e0" };
 }
 
@@ -205,6 +207,8 @@ export class DialogueSystem {
   /** Abandonne le dialogue sans poser ses flags (retour au titre). */
   cancel(): void {
     this.active = false;
+    this.queue = [];
+    this.onEnd = undefined;
   }
 
   update(dt: number, input: Input, r: Renderer): void {

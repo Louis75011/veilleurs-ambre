@@ -25,11 +25,11 @@ interface Globals {
 
 const g = window as unknown as Globals;
 
-/** Effet de la difficulté : cœurs d'Orso, résistance des Brumerons (relue à chaque entrée de zone). */
-export const LEVELS: Record<Level, { hearts: number; brumeron: number }> = {
-  facile: { hearts: 7, brumeron: 2 },
-  normal: { hearts: 5, brumeron: 3 },
-  difficile: { hearts: 3, brumeron: 4 },
+/** Effet de la difficulté : cœurs d'Orso, résistance des Brumerons et du Souffleur (relue à chaque entrée de zone). */
+export const LEVELS: Record<Level, { hearts: number; brumeron: number; boss: number }> = {
+  facile: { hearts: 7, brumeron: 2, boss: 18 },
+  normal: { hearts: 5, brumeron: 3, boss: 28 },
+  difficile: { hearts: 3, brumeron: 4, boss: 38 },
 };
 
 export const Salle = {

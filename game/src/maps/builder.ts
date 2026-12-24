@@ -19,7 +19,18 @@ export interface LanternDef {
   x: number; // tuile
   y: number;
   lit: boolean; // allumée dès le départ
-  restorable: boolean; // la lanterne de l'intrigue (flag lamp_lit)
+  restorable: boolean; // lanterne de l'intrigue, à raviver à la résine
+  flag?: string; // flag posé quand elle est ravivée (défaut : lamp_lit)
+  role?: "arena" | "great"; // phare : lanternes du combat (à la perche) et Grande Lanterne
+}
+
+/** Mur de Brume (en tuiles) qui barre la route tant que le flag `until` n'est pas posé. */
+export interface BarrierDef {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  until: string;
 }
 
 export interface MapDef {
@@ -37,6 +48,9 @@ export interface MapDef {
   fog: number; // 0..1 densité de brume
   tint: string; // couleur de la nuit
   walkSpeed: Record<string, number>; // multiplicateur par tuile
+  barriers?: BarrierDef[];
+  /** Arène du boss (tuiles) et sa case d'apparition. */
+  arena?: { x: number; y: number; w: number; h: number; boss: { x: number; y: number } };
 }
 
 export class MapBuilder {

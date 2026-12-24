@@ -2,10 +2,11 @@ import { type Assets, loadAssets } from "./core/assets";
 import { flags } from "./core/flags";
 import { Input } from "./core/input";
 import { Renderer } from "./core/renderer";
-import { DEMO_END, GUIDE, UI, i18n, tr } from "./core/strings";
+import { ACT_END, GUIDE, UI, i18n, tr } from "./core/strings";
 import { VIEW_H, VIEW_W, pick } from "./core/util";
 import { Fox } from "./entities/fox";
 import { Hero } from "./entities/hero";
+import type { Lantern } from "./entities/lantern";
 import { getMap } from "./maps";
 import { audio } from "./systems/audio";
 import { DialogueSystem } from "./systems/dialogue";
@@ -19,7 +20,7 @@ import { type GameApi, type Persist, World } from "./world";
 /** Bouton « Salle de jeux » de l'écran-titre (coordonnées logiques 320x180). */
 const HUB_BTN = { x: VIEW_W / 2 - 46, y: 126, w: 92, h: 15 };
 
-type Mode = "loading" | "title" | "play" | "gameover";
+type Mode = "loading" | "title" | "play" | "gameover" | "end";
 
 const START_ZONE = "ambrelune";
 
@@ -41,6 +42,7 @@ export class Game implements GameApi {
   private timeScale = 1;
   private clock = 0;
   private gameoverT = 0;
+  private endT = 0;
   private guided = false;
   private fade: { phase: "none" | "out" | "in"; a: number; zone: string; spawn: string } = { phase: "none", a: 0, zone: "", spawn: "" };
   private errorsSeen = new Set<string>();
@@ -91,7 +93,7 @@ export class Game implements GameApi {
         ["Plein écran", "F10", "clic du stick gauche"],
       ],
       onTitle: () => this.backToTitle(),
-      canTitle: () => this.mode === "play" || this.mode === "gameover",
+      canTitle: () => this.mode === "play" || this.mode === "gameover" || this.mode === "end",
       leaveWarning: "Votre progression (lanterne, rencontres) est gardée ; les ingrédients en poche seront perdus.",
       canOpenByKey: () => this.mode !== "loading" && !this.ring.open,
       canOpenByPad: () => this.mode !== "loading" && !this.ring.open,
@@ -99,7 +101,8 @@ export class Game implements GameApi {
       records: () => [
         ["Brumerons dissipés", String(Salle.stat("brumerons"))],
         ["Lanterne d'Ambrelune", flags.has("lamp_lit") ? "ravivée" : "éteinte"],
-        ["Démonstration", flags.has("demo_done") ? "terminée" : "en cours"],
+        ["Souffleur", flags.has("souffleur_down") ? "apaisé" : "au phare"],
+        ["Grande Lanterne", flags.has("ending_done") ? "ravivée" : "éteinte"],
       ],
       guide: () => GUIDE[i18n.lang],
     });
@@ -132,11 +135,52 @@ export class Game implements GameApi {
     this.mode = "title";
   }
 
-  /** Une fois la lanterne ravivée et le marais atteint, la démonstration est bouclée (montré une seule fois). */
-  private checkDemoEnd(): void {
+  /** Lanterne du port ravivée et marais atteint : la route du phare est annoncée (une seule fois). */
+  private checkActEnd(): void {
     if (flags.has("demo_done") || !flags.has("lamp_lit") || !flags.has("marais_entered")) return;
     flags.add("demo_done");
-    Salle.guide(DEMO_END[i18n.lang]);
+    Salle.guide(ACT_END[i18n.lang]);
+  }
+
+  // ------------------------------------------------------------ le phare
+
+  private checkBoss(): void {
+    const w = this.world;
+    const a = w?.map.arena;
+    if (!w || !a || w.boss || flags.has("souffleur_down") || this.hero.hp <= 0) return;
+    if (this.hero.x < (a.x + 3) * 16) return;
+    w.spawnBoss();
+    void audio.playZone("boss_default").catch(() => undefined);
+    this.say("souffleur_appears");
+  }
+
+  onBossImmune(): void {
+    this.hud.toast(tr(UI.veiled), "#cfc8ee");
+  }
+
+  onBossDown(): void {
+    const w = this.world;
+    if (!w) return;
+    flags.add("souffleur_down");
+    for (const e of w.enemies) w.addFx(e.x, e.y - 8, 18, "rgba(150,120,200,0.8)", 0.5);
+    w.enemies.length = 0;
+    for (const l of w.lanterns) if (l.role === "arena") l.light();
+    void audio.playZone(this.zone).catch(() => undefined);
+    this.say("souffleur_falls");
+  }
+
+  onGreatLantern(l: Lantern): void {
+    if (!flags.has("souffleur_down")) this.say("great_dormant");
+    else if (flags.has("ending_done")) this.say("great_after");
+    else
+      this.say("great_choice", () => {
+        flags.add("ending_done");
+        flags.add("great_lit");
+        l.light();
+        this.world?.addFx(l.x, l.y - 12, 160, "rgba(255,210,120,0.9)", 2);
+        this.endT = 0;
+        this.mode = "end";
+      });
   }
 
   // ------------------------------------------------------------ cycle de vie
@@ -216,6 +260,10 @@ export class Game implements GameApi {
     this.buildWorld(zone, spawn);
     void audio.playZone(zone).catch(() => undefined);
     this.hud.zoneBanner(zone);
+    if (zone === "phare_nord" && !flags.has("phare_entered")) {
+      flags.add("phare_entered");
+      this.say("zone_phare_enter");
+    }
     if (zone === "marais_sel" && !flags.has("marais_entered")) {
       flags.add("marais_entered");
       this.say("zone_marais_sel_enter");
@@ -228,11 +276,12 @@ export class Game implements GameApi {
     const w = this.world;
     if (!w) return tr(UI.missing);
     if (r === "resin_light") {
+      if (this.bossNear()) return null;
       const l = w.restorableNear(this.hero.x, this.hero.y, 42);
       if (!l) return tr(UI.noLantern);
       if (l.lit) return tr(UI.lampAlready);
     } else if (r === "resin_slow") {
-      if (!w.enemies.some((e) => Math.hypot(e.x - this.hero.x, e.y - this.hero.y) < 100)) return tr(UI.noEnemy);
+      if (!w.foes.some((e) => Math.hypot(e.x - this.hero.x, e.y - this.hero.y) < 100)) return tr(UI.noEnemy);
     }
     return null;
   }
@@ -244,16 +293,22 @@ export class Game implements GameApi {
     if (why) return why;
     if (!this.inv.useResin(r)) return tr(UI.missing);
     const h = this.hero;
-    if (r === "resin_light") {
+    if (r === "resin_light" && this.bossNear()) {
+      const boss = this.bossNear();
+      boss?.dazzle();
+      if (boss) w.addFx(boss.x, boss.y - 20, 60, "rgba(255,210,120,0.9)", 0.9);
+      this.hud.toast(tr(UI.dazzled), "#ffe28a");
+      audio.sfx("lamp");
+    } else if (r === "resin_light") {
       const l = w.restorableNear(h.x, h.y, 42);
       if (l) {
-        const first = !flags.has("lamp_lit");
+        const first = !flags.has(l.flag);
         l.light();
         w.addFx(l.x, l.y - 12, 36, "rgba(255,210,120,0.9)", 0.9);
-        if (first) this.say("lamp_restored");
+        if (first) this.say(l.flag === "lamp_lit" ? "lamp_restored" : "marsh_lamp_restored");
       }
     } else if (r === "resin_slow") {
-      for (const e of w.enemies) {
+      for (const e of w.foes) {
         if (Math.hypot(e.x - h.x, e.y - h.y) < 100) e.slowT = 7;
       }
       w.addFx(h.x, h.y - 8, 100, "rgba(106,176,224,0.8)", 0.8);
@@ -266,6 +321,11 @@ export class Game implements GameApi {
       audio.sfx("lamp");
     }
     return null;
+  }
+
+  private bossNear() {
+    const b = this.world?.boss;
+    return b && Math.hypot(b.x - this.hero.x, b.y - this.hero.y) < 90 ? b : null;
   }
 
   private get ringHost(): { inv: Inventory; assets: Assets; useResin(r: Resin): string | null; checkResin(r: Resin): string | null } {
@@ -293,6 +353,11 @@ export class Game implements GameApi {
     if (input.pressed("fullscreen")) this.toggleFullscreen();
 
     if (this.mode === "title") {
+      if (flags.has("ending_done") && input.pressed("wait")) {
+        flags.clear();
+        location.reload();
+        return;
+      }
       if (this.world) this.world.time += rdt;
       const m = input.mouse;
       const onHub = m.x >= HUB_BTN.x && m.x <= HUB_BTN.x + HUB_BTN.w && m.y >= HUB_BTN.y && m.y <= HUB_BTN.y + HUB_BTN.h;
@@ -307,6 +372,14 @@ export class Game implements GameApi {
     if (this.mode === "gameover") {
       this.gameoverT += rdt;
       if (this.gameoverT > 1 && input.anyPressed() && !input.pressed("lang")) this.respawn();
+      return;
+    }
+
+    if (this.mode === "end") {
+      this.endT += rdt;
+      // la Grande Lanterne finit de s'embraser derrière le dernier écran
+      this.world?.lanterns.forEach((l) => l.update(rdt));
+      if (this.endT > 2.5 && input.anyPressed() && !input.pressed("lang")) this.mode = "play";
       return;
     }
 
@@ -332,7 +405,8 @@ export class Game implements GameApi {
     this.hero.reset(0, 0);
     this.mode = "play";
     this.timeScale = 1;
-    this.enterZone(START_ZONE, "start");
+    if (this.zone === "phare_nord") this.enterZone("phare_nord", "from_marais");
+    else this.enterZone(START_ZONE, "start");
     this.hero.invuln = 1.5;
   }
 
@@ -398,7 +472,8 @@ export class Game implements GameApi {
         Salle.firstGuide("main", GUIDE[i18n.lang]);
         return;
       }
-      this.checkDemoEnd();
+      this.checkActEnd();
+      this.checkBoss();
     }
 
     const d = input.dir();
@@ -406,7 +481,7 @@ export class Game implements GameApi {
     w.update(rdt * this.timeScale);
 
     // pensées d'Orso quand il reste immobile longtemps
-    if (hero.idleT > 30 && flags.has("intro_done") && !this.dialogue.active) {
+    if (hero.idleT > 30 && flags.has("intro_done") && !this.dialogue.active && !w.boss) {
       hero.idleT = 0;
       const ids = ["hero_idle_1", "hero_idle_2", "hero_idle_3"].filter((i) => this.dialogue.has(i));
       if (ids.length > 0) this.say(pick(ids));
@@ -445,11 +520,13 @@ export class Game implements GameApi {
         this.drawTitle(r);
       } else {
         this.hud.draw(r, this.hero, this.inv, this.assets, !this.ring.open && !document.body.classList.contains("tact-on"));
+        this.drawBossBar(r);
         this.ring.draw(r, this.ringHost);
         this.dialogue.draw(r);
       }
     }
     if (this.mode === "gameover") this.drawGameOver(r);
+    if (this.mode === "end") this.drawEnd(r);
     if (this.fade.a > 0) {
       g.fillStyle = `rgba(0,0,0,${this.fade.a})`;
       g.fillRect(0, 0, VIEW_W, VIEW_H);
@@ -478,9 +555,39 @@ export class Game implements GameApi {
     g.lineWidth = 1;
     g.strokeRect(HUB_BTN.x + 0.5, HUB_BTN.y + 0.5, HUB_BTN.w - 1, HUB_BTN.h - 1);
     r.text(`${tr(UI.hub)} [G]`, VIEW_W / 2, HUB_BTN.y + 4, { size: 6, color: hover ? "#ffffff" : "#e8c070", align: "center", bold: true });
+    if (flags.has("ending_done")) r.text(tr(UI.restart), VIEW_W / 2, 148, { size: 6, color: "#b8a888", align: "center" });
     r.text(tr(UI.controls), VIEW_W / 2, VIEW_H - 12, { size: 5, color: "#c0c0d4", align: "center" });
     r.text(`v${VERSION}   F10 : plein écran`, VIEW_W / 2, 6, { size: 5, color: "#9a9ab0", align: "center" });
     r.text(`[L] ${i18n.lang.toUpperCase()}`, VIEW_W - 6, 6, { size: 7, color: "#e8c070", align: "right", bold: true });
+  }
+
+  private drawBossBar(r: Renderer): void {
+    const b = this.world?.boss;
+    if (!b || this.mode !== "play" || this.dialogue.active) return;
+    const g = r.ctx;
+    const w = 120;
+    const x = (VIEW_W - w) / 2;
+    const y = 20;
+    r.text(tr(UI.boss), VIEW_W / 2, y - 7, { size: 6, color: "#f0ecff", bold: true, align: "center" });
+    g.fillStyle = "rgba(8,10,26,0.8)";
+    g.fillRect(x - 1, y, w + 2, 5);
+    g.fillStyle = b.isVeiled ? "#5a5a78" : "#cfc8ee";
+    g.fillRect(x, y + 1, Math.max(0, Math.round((w * b.hp) / b.maxHp)), 3);
+  }
+
+  private drawEnd(r: Renderer): void {
+    const g = r.ctx;
+    g.fillStyle = `rgba(12,6,2,${Math.max(0, Math.min(0.82, (this.endT - 0.8) * 0.8))})`;
+    g.fillRect(0, 0, VIEW_W, VIEW_H);
+    if (this.endT < 1.4) return;
+    r.text(tr(UI.endTitle), VIEW_W / 2, 30, { size: 14, color: "#ffd27a", bold: true, align: "center" });
+    r.text("Lux in tenebris lucet", VIEW_W / 2, 56, { size: 9, color: "#fff2c2", italic: true, align: "center" });
+    r.text(tr(UI.endVerse), VIEW_W / 2, 70, { size: 6, color: "#c8b890", align: "center" });
+    r.text(tr(UI.endThanks), VIEW_W / 2, 96, { size: 7, color: "#ffffff", align: "center" });
+    r.text(`${tr(UI.endStats)} : ${Salle.stat("brumerons")}`, VIEW_W / 2, 112, { size: 6, color: "#cfc8ee", align: "center" });
+    if (this.endT > 2.5 && Math.floor(this.clock * 1.6) % 2 === 0) {
+      r.text(tr(UI.endGo), VIEW_W / 2, 150, { size: 7, color: "#e8c070", align: "center" });
+    }
   }
 
   private drawGameOver(r: Renderer): void {
@@ -492,7 +599,7 @@ export class Game implements GameApi {
       r.text(tr(UI.gameover), VIEW_W / 2, 70, { size: 14, color: "#ff8a8a", bold: true, align: "center" });
     }
     if (this.gameoverT > 1 && Math.floor(this.clock * 1.6) % 2 === 0) {
-      r.text(tr(UI.respawn), VIEW_W / 2, 100, { size: 7, color: "#ffffff", align: "center" });
+      r.text(tr(this.zone === "phare_nord" ? UI.respawnPhare : UI.respawn), VIEW_W / 2, 100, { size: 7, color: "#ffffff", align: "center" });
     }
   }
 }

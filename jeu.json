@@ -3,7 +3,7 @@
   "titre": "Veilleurs d'Ambre",
   "simili": "Simili de Secret of Evermore (Super Nintendo, 1995), en vue de dessus",
   "url": "https://veilleurs-ambre.vercel.app",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "versionDans": [
     "game/package.json",
     "game/src/version.ts",

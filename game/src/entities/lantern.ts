@@ -20,6 +20,9 @@ export class Lantern implements Interactable {
     ty: number,
     lit: boolean,
     readonly restorable: boolean,
+    /** Flag posé quand une lanterne de l'intrigue est ravivée. */
+    readonly flag = "lamp_lit",
+    readonly role: "arena" | "great" | null = null,
   ) {
     this.x = tx * TILE + TILE / 2;
     this.y = ty * TILE + TILE - 1;
@@ -31,15 +34,29 @@ export class Lantern implements Interactable {
     this.lit = true;
     this.flare = 1.5;
     audio.sfx("lamp");
-    if (this.restorable) flags.add("lamp_lit");
+    if (this.restorable) flags.add(this.flag);
+  }
+
+  /** Le combat du phare : la Brume boit la flamme. */
+  snuff(): void {
+    this.lit = false;
   }
 
   interact(w: World): void {
+    // À la perche : les lanternes du combat se rallument sans résine.
+    if (this.role === "arena") {
+      if (!this.lit) this.light();
+      return;
+    }
+    if (this.role === "great") {
+      w.game.onGreatLantern(this);
+      return;
+    }
     if (!this.restorable) {
       audio.sfx("lamp");
       return;
     }
-    if (!this.lit) w.game.say("lamp_weak");
+    if (!this.lit) w.game.say(this.flag === "lamp_lit" ? "lamp_weak" : "marsh_lamp_weak");
     else audio.sfx("lamp");
   }
 
@@ -50,8 +67,24 @@ export class Lantern implements Interactable {
 
   /** Rayon de lumière pour l'obscurité ambiante. */
   get lightRadius(): number {
-    if (!this.lit) return this.restorable ? 14 + Math.sin(this.t * 7) * 2 : 0;
+    if (!this.lit) return this.restorable || this.role ? 14 + Math.sin(this.t * 7) * 2 : 0;
+    if (this.role === "great") return 170 + Math.sin(this.t * 2) * 5 + this.flare * 60;
     return 78 + Math.sin(this.t * 3) * 3 + this.flare * 30;
+  }
+
+  /** Deux faisceaux qui tournent lentement : le phare a repris son service. */
+  private drawBeams(g: CanvasRenderingContext2D, cx: number, cy: number): void {
+    for (let i = 0; i < 2; i++) {
+      const a = this.t * 0.5 + i * Math.PI;
+      const grad = g.createRadialGradient(cx, cy, 6, cx, cy, 190);
+      grad.addColorStop(0, "rgba(255,225,150,0.4)");
+      grad.addColorStop(1, "rgba(255,190,90,0)");
+      g.fillStyle = grad;
+      g.beginPath();
+      g.moveTo(cx, cy);
+      g.arc(cx, cy, 190, a - 0.14, a + 0.14);
+      g.fill();
+    }
   }
 
   /** Halo chaud + état faible (dessiné au-dessus de la tuile). */
@@ -61,14 +94,15 @@ export class Lantern implements Interactable {
     if (this.lit) {
       g.save();
       g.globalCompositeOperation = "lighter";
-      const r = 20 + Math.sin(this.t * 5) * 1.5 + this.flare * 12;
+      if (this.role === "great") this.drawBeams(g, cx, cy);
+      const r = (this.role === "great" ? 38 : 20) + Math.sin(this.t * 5) * 1.5 + this.flare * 12;
       const grad = g.createRadialGradient(cx, cy, 1, cx, cy, r);
       grad.addColorStop(0, "rgba(255,200,110,0.55)");
       grad.addColorStop(1, "rgba(255,160,60,0)");
       g.fillStyle = grad;
       g.fillRect(cx - r, cy - r, r * 2, r * 2);
       g.restore();
-    } else if (this.restorable) {
+    } else if (this.restorable || this.role) {
       // flamme mourante : on assombrit le globe et on laisse une braise vacillante
       g.fillStyle = "rgba(10,12,30,0.65)";
       g.fillRect(cx - 4, cy - 5, 8, 8);

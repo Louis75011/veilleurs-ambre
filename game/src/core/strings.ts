@@ -16,6 +16,17 @@ export const UI = {
   langHint: { fr: "[L] FR/ES", es: "[L] ES/FR" },
   gameover: { fr: "Orso est tombé...", es: "Orso ha caído..." },
   respawn: { fr: "Appuyez sur une touche pour revenir au quai", es: "Pulsa una tecla para volver al muelle" },
+  respawnPhare: { fr: "Appuyez sur une touche pour reprendre au pied du phare", es: "Pulsa una tecla para volver al pie del faro" },
+  relight: { fr: "rallumer", es: "encender" },
+  veiled: { fr: "La perche glisse : rallumez une lanterne", es: "La pértiga resbala: enciende una linterna" },
+  dazzled: { fr: "Le Souffleur est ébloui", es: "El Soplador queda deslumbrado" },
+  boss: { fr: "Le Souffleur", es: "El Soplador" },
+  endTitle: { fr: "Le port est veillé", es: "El puerto está velado" },
+  endVerse: { fr: "« La lumière luit dans les ténèbres » (Jean, 1)", es: "«La luz brilla en las tinieblas» (Juan, 1)" },
+  endThanks: { fr: "Merci d'avoir veillé avec Orso et Brindille.", es: "Gracias por velar con Orso y Brindille." },
+  endStats: { fr: "Brumerons dissipés", es: "Brumerones disipados" },
+  endGo: { fr: "Appuyez sur une touche pour flâner encore", es: "Pulsa una tecla para seguir paseando" },
+  restart: { fr: "Tout recommencer : F (Y)", es: "Empezar de nuevo: F (Y)" },
   talk: { fr: "Espace", es: "Espacio" },
   noLantern: { fr: "Aucune lanterne à portée", es: "Ninguna linterna al alcance" },
   lampAlready: { fr: "Cette lanterne brille déjà", es: "Esta linterna ya brilla" },
@@ -34,7 +45,7 @@ export const UI = {
     es: "Dirección/ratón: elegir   Espacio/clic: validar   E/Esc: cerrar",
   },
   hp: { fr: "PV", es: "PV" },
-  demo: { fr: "Démonstration : deux zones", es: "Demostración: dos zonas" },
+  demo: { fr: "Le port, le marais, le Phare Nord", es: "El puerto, la marisma, el Faro Norte" },
 } satisfies Record<string, Pair>;
 
 interface StepText { title: string; text: string; ok?: string }
@@ -55,23 +66,22 @@ export const GUIDE: Record<Lang, readonly StepText[]> = {
   ],
 };
 
-/** Fin de la démonstration : lanterne ravivée et marais de sel atteint. */
-export const DEMO_END: Record<Lang, readonly StepText[]> = {
+/** Fin de la première partie : lanterne du port ravivée et marais de sel atteint. */
+export const ACT_END: Record<Lang, readonly StepText[]> = {
   fr: [
-    { title: "Une lanterne de plus", text: "Derrière Orso, le port d'Ambrelune luit de nouveau. Devant lui, le marais de sel, et la Brume qui recule d'un pas." },
-    { title: "Lux in tenebris lucet", text: "« La lumière luit dans les ténèbres » (Jean, 1). Orso n'a jamais su le latin, mais il a passé sa vie à le dire avec une perche." },
-    { title: "Fin de la démonstration", text: "La route du phare du nord s'ouvrira plus tard. Vous pouvez continuer à explorer le port et le marais.", ok: "Continuer" },
+    { title: "Une lanterne de plus", text: "Derrière Orso, le port d'Ambrelune luit de nouveau. Devant lui, le marais, et la Brume." },
+    { title: "La route du phare", text: "Au marais veille une lanterne-sœur. Ravivez-la : la Brume qui barre la route du phare cédera.", ok: "En route" },
   ],
   es: [
-    { title: "Una linterna más", text: "Detrás de Orso, el puerto de Ambrelune vuelve a brillar. Delante, la marisma de sal, y la Bruma que retrocede un paso." },
-    { title: "Lux in tenebris lucet", text: "«La luz brilla en las tinieblas» (Juan, 1). Orso nunca supo latín, pero pasó la vida diciéndolo con una pértiga." },
-    { title: "Fin de la demostración", text: "El camino del faro del norte se abrirá más adelante. Puedes seguir explorando el puerto y la marisma.", ok: "Continuar" },
+    { title: "Una linterna más", text: "Detrás de Orso, el puerto de Ambrelune vuelve a brillar. Delante, la marisma, y la Bruma." },
+    { title: "El camino del faro", text: "En la marisma vela una linterna hermana. Avívala: la Bruma que cierra el camino del faro cederá.", ok: "En marcha" },
   ],
 };
 
 export const ZONE_NAMES: Record<string, Pair> = {
   ambrelune: { fr: "Ambrelune", es: "Ambrelune" },
   marais_sel: { fr: "Marais de Sel", es: "Marisma de Sal" },
+  phare_nord: { fr: "Phare Nord", es: "Faro Norte" },
 };
 
 export const NAMES: Record<string, Pair> = {

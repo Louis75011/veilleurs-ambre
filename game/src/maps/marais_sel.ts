@@ -29,6 +29,11 @@ function build(): MapDef {
   // Entrée ouest (perce la bordure)
   m.rect(0, 9, 2, 2, "planks");
 
+  // Lanterne-sœur des roselières, et route du phare au nord-est (barrée par la Brume)
+  m.rect(28, 5, 2, 2, "planks");
+  m.scatter("reed", [[28, 4], [28, 7]]);
+  m.set(24, 7, "lamp");
+
   return {
     id: "marais_sel",
     width: 30,
@@ -36,9 +41,14 @@ function build(): MapDef {
     tiles: m.tiles,
     spawns: {
       from_ambrelune: { x: 3, y: 9 },
+      from_phare: { x: 26, y: 5 },
     },
-    exits: [{ x: 0, y: 9, w: 2, h: 2, to: "ambrelune", spawn: "from_marais" }],
-    lanterns: [],
+    exits: [
+      { x: 0, y: 9, w: 2, h: 2, to: "ambrelune", spawn: "from_marais" },
+      { x: 28, y: 5, w: 2, h: 2, to: "phare_nord", spawn: "from_marais" },
+    ],
+    lanterns: [{ id: "lamp_reeds", x: 24, y: 7, lit: false, restorable: true, flag: "marsh_lamp_lit" }],
+    barriers: [{ x: 27, y: 5, w: 1, h: 2, until: "marsh_lamp_lit" }],
     npcs: [],
     enemies: [
       { x: 16, y: 7 },
@@ -49,6 +59,9 @@ function build(): MapDef {
       { kind: "ash", x: 27, y: 12 },
       { kind: "moss", x: 5, y: 7 },
       { kind: "salt", x: 14, y: 14 },
+      { kind: "salt", x: 20, y: 7 },
+      { kind: "amber", x: 17, y: 12 },
+      { kind: "amber", x: 27, y: 17 },
     ],
     darkness: 0.5,
     fog: 0.8,

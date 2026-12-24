@@ -2,10 +2,12 @@ import type { Tileset } from "../core/assets";
 import { ambrelune } from "./ambrelune";
 import type { MapDef } from "./builder";
 import { maraisSel } from "./marais_sel";
+import { phareNord } from "./phare_nord";
 
 export const MAPS: Record<string, MapDef> = {
   ambrelune,
   marais_sel: maraisSel,
+  phare_nord: phareNord,
 };
 
 export function getMap(zone: string): MapDef {

@@ -55,12 +55,19 @@ Ambrelune est un port de sel dont les **lanternes d'ambre** tiennent la **Brume*
 
 **Orso Valdane**, 47 ans, ancien allumeur de réverbères, reprend sa perche. Il est accompagné de **Brindille**, une renarde à la queue-lanterne. Le passeur **Gaspard** en sait plus qu'il n'en dit.
 
-Dans cette version de démonstration, vous pouvez :
-- explorer deux zones : le port d'**Ambrelune** et le **marais de sel** (`phare_nord` est réservé pour la suite) ;
-- rallumer une lanterne, chasser des **Brumerons** (volutes de brume) à la perche ;
+Une courte aventure complète, avec sa fin. Vous pouvez :
+- traverser trois zones : le port d'**Ambrelune**, le **marais de sel** et le **Phare Nord** ;
+- raviver les lanternes du port et des roselières pour écarter le mur de Brume, chasser des **Brumerons** (volutes de brume) à la perche ;
 - parler à Gaspard, avec des choix qui ramifient la conversation ;
 - laisser Brindille flairer les indices, attendre ou attaquer ;
-- fabriquer des résines avec l'**anneau d'alchimie**.
+- fabriquer des résines avec l'**anneau d'alchimie** ;
+- affronter **le Souffleur**, qui boit la flamme des lanternes, puis rallumer la Grande Lanterne.
+
+### Le Souffleur
+
+Tant qu'une lanterne brûle sur l'esplanade, la perche le blesse. S'il les a toutes bues, rallumez-en une à la perche (Espace). La résine de lumière l'éblouit, la résine de lenteur le ralentit, la résine de garde protège Orso. Si Orso tombe, le combat reprend au pied du phare.
+
+Après la fin, F (Y à la manette) sur l'écran-titre efface la progression et recommence.
 
 ### Alchimie
 
@@ -87,7 +94,7 @@ tools/       gen_art.py (pixel-art), gen_music.py (musique)
 game/src/
   core/      rendu, entrées, chargement d'assets, flags, textes
   entities/  héros, renarde, Brumeron, PNJ, objets, lanterne
-  maps/      ambrelune, marais_sel
+  maps/      ambrelune, marais_sel, phare_nord
   systems/   dialogues, anneau, HUD, inventaire, audio
   data/      dialogues FR / ES
 ```
@@ -126,7 +133,8 @@ MIT, Louis Rouanet (arx-systema.fr). Voir `LICENSE`.
 
 ## Limites connues
 
-- Prototype : deux zones, l'acte 1 n'est pas complet.
+- Histoire resserrée : les actes 2 et 3 de la bible (Zélie, Aurèle, Octavie) ne sont pas développés.
+- Le combat du Souffleur n'a été essayé que par des contrôles automatiques : son équilibrage reste à juger manette en main.
 - Les musiques et effets sonores ont été vérifiés par mesures, pas à l'oreille.
 - Dans le navigateur intégré d'une application de bureau, le jeu tournait à environ 10 images par seconde : à vérifier dans un vrai navigateur.
 - Sprites : la direction « droite » est le miroir de « gauche ».

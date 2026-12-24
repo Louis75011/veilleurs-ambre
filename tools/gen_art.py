@@ -1558,6 +1558,91 @@ def validate():
 # ----------------------------------------------------------------------------
 # ASSEMBLAGE
 # ----------------------------------------------------------------------------
+# ----------------------------------------------------------------------------
+# LE SOUFFLEUR (48x48) - brumeron epais du phare, qui boit la lumiere
+# ----------------------------------------------------------------------------
+def souffleur_frame(kind, i):
+    s = Spr(48, 48)
+    ph = i / 4.0 * 2 * math.pi
+    bob = round(math.sin(ph) * 1.4) if kind == "idle" else 0
+    sw = math.sin(ph) * 3.0
+    puff = (1.4, 2.6)[i % 2] if kind == "swell" else 0.0
+    lean = (-2.0, 2.0)[i % 2] if kind == "hit" else 0.0
+    cy = 19.0 + bob
+    circles = [
+        (24 + lean, cy, 12.4 + puff),
+        (15 + lean, cy + 6, 7.0 + puff * 0.6),
+        (33 + lean, cy + 6, 7.0 + puff * 0.6),
+        (24 + lean * 0.5, 31.0 + bob * 0.5, 9.0 + puff * 0.5),
+        (24 + sw * 0.5, 38.0, 5.8),
+        (24 + sw, 43.0, 3.4),
+        (24 + sw * 1.6, 46.0, 1.8),
+        (7.0 + lean, 27 + math.sin(ph) * 2.4, 3.4),
+        (3.6 + lean, 32 + math.sin(ph + 1) * 2.6, 1.9),
+        (41.0 + lean, 27 - math.sin(ph) * 2.4, 3.4),
+        (44.4 + lean, 32 - math.sin(ph + 1) * 2.6, 1.9),
+        (30.0 + lean + math.sin(ph) * 2.2, 5.0 + bob, 2.6),
+        (18.0 + lean - math.sin(ph) * 1.6, 6.4 + bob, 2.0),
+    ]
+    mask = {}
+    for y in range(48):
+        for x in range(48):
+            v = 0.0
+            for cx, cy2, r in circles:
+                d2 = (x + 0.5 - cx) ** 2 + (y + 0.5 - cy2) ** 2
+                R2 = (r * 1.9) ** 2
+                if d2 < R2:
+                    v += (1 - d2 / R2) ** 3
+            v /= 0.44
+            if v >= 1.0:
+                mask[(x, y)] = v
+    for (x, y), v in mask.items():
+        d_hi = math.hypot(x - (19 + lean), y - (cy - 6))
+        if kind == "hit":
+            col = "mist_hi" if v > 1.3 or (x + y) % 2 else "mist"
+        elif v < 1.18:
+            col = "mist" if (x < 22 and y < 24) else "mist_dk"
+        elif d_hi < 4.5:
+            col = "mist"
+        elif y > 34 or (x > 30 and y > 24):
+            col = "slate_hi"
+        else:
+            col = "mist_dk"
+        s.p(x, y, col)
+    if kind != "hit":
+        for arm in (0.0, math.pi):
+            for k in range(16):
+                a = ph + arm + k * 0.11 - 0.8
+                x = 24 + 7.6 * math.cos(a)
+                y = cy + 12 + 5.0 * math.sin(a)
+                if mask.get((int(x), int(y)), 0) > 1.4:
+                    s.p(x, y, "slate")
+    # yeux et bouche : la bouche s'ouvre quand il gonfle
+    ey = int(round(cy)) - 3
+    for ex in (17, 28):
+        ex += int(round(lean * 0.6))
+        s.rect(ex - 1, ey - 1, ex + 4, ey + 4, "slate_dk")
+        if kind == "hit":
+            s.line(ex, ey, ex + 3, ey + 3, "mist_hi")
+            s.line(ex, ey + 3, ex + 3, ey, "mist_hi")
+        else:
+            s.rect(ex, ey + 1, ex + 3, ey + 3, "amber_core")
+            s.rect(ex + 1, ey + 2, ex + 2, ey + 3, "amber")
+    if kind == "swell":
+        s.ell(24, cy + 8, 4.5 + i, 3.5 + i, "slate_dk")
+        s.ell(24, cy + 9, 2.0, 1.6, "amber_dk")
+    else:
+        s.line(20 + int(lean), int(cy) + 8, 28 + int(lean), int(cy) + 8, "slate_dk")
+    return s
+
+
+def souffleur_frames():
+    fr = [souffleur_frame("idle", i) for i in range(4)]
+    fr += [souffleur_frame("swell", i) for i in range(2)]
+    fr += [souffleur_frame("hit", i) for i in range(2)]
+    return fr
+
+
 def build_sprites():
     # --- heros : 9 images par direction (idle 2, walk 4, attack 3)
     hf = hero_frames()
@@ -1579,6 +1664,13 @@ def build_sprites():
         "idle": ([0, 1, 2, 3], 4, True),
         "walk": ([4, 5, 6, 7], 8, True),
         "hit": ([8, 9], 10, False),
+    })
+    # --- le Souffleur (boss du phare)
+    sf = [s.render() for s in souffleur_frames()]
+    save_pair("enemies/souffleur.png", "souffleur", sf, 4, 48, 48, {
+        "idle": ([0, 1, 2, 3], 4, True),
+        "swell": ([4, 5], 6, True),
+        "hit": ([6, 7], 10, False),
     })
     # --- Gaspard
     gf = [s.render() for s in gaspard_frames()]

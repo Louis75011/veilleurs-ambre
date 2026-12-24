@@ -94,7 +94,7 @@ export class Hero extends Entity {
       this.moving = false;
       if (this.attackT >= HIT_FROM && this.attackT <= HIT_TO) {
         const r = this.attackRect();
-        for (const e of w.enemies) {
+        for (const e of w.foes) {
           if (e.dead || this.attackHit.has(e)) continue;
           if (overlap(r, e.hurtBox())) {
             this.attackHit.add(e);

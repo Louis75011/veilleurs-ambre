@@ -18,12 +18,19 @@ const REQUIRED_IDS = [
 ];
 // Flags du contrat + flags ajoutés (documentés dans story/bible.md).
 const CONTRACT_FLAGS = ["intro_done", "met_gaspard", "seen_brumeron", "lamp_lit"];
-const EXTRA_FLAGS = ["ring_seen", "gaspard_mist_told", "marais_entered", "ferry_ready"];
+const EXTRA_FLAGS = [
+  "ring_seen", "gaspard_mist_told", "marais_entered", "ferry_ready",
+  "marsh_lamp_lit", "memory_pole", "memory_coffee", "memory_night",
+];
 const KNOWN_FLAGS = new Set([...CONTRACT_FLAGS, ...EXTRA_FLAGS]);
 const BASE_SPEAKERS = new Set(["hero", "fox", "gaspard", "narrator"]);
 const SPEAKER_RE = /^[a-z][a-z0-9_]*$/;
 // Nœuds appelés directement par le moteur (non atteignables via un `next`).
-const ENTRY_BONUS = new Set(["npc_gaspard_lamp_done", "hero_idle_1", "hero_idle_2", "hero_idle_3"]);
+const ENTRY_BONUS = new Set([
+  "npc_gaspard_lamp_done", "npc_gaspard_end", "hero_idle_1", "hero_idle_2", "hero_idle_3",
+  "mist_wall", "marsh_lamp_weak", "marsh_lamp_restored", "zone_phare_enter",
+  "souffleur_appears", "souffleur_falls", "great_dormant", "great_choice", "great_after",
+]);
 
 const errors = [];
 const err = (lang, msg) => errors.push(`[${lang}] ${msg}`);
