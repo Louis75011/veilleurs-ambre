@@ -4,7 +4,7 @@
  * et c'est ce cache qui sert hors connexion (musiques comprises, une fois écoutées).
  * Pour forcer le nettoyage de l'ancien cache, changer VERSION (à garder égale à src/version.ts).
  */
-const VERSION = 'v0.4.0';
+const VERSION = 'v0.5.0';
 const CACHE = `veilleurs-ambre-${VERSION}`;
 
 self.addEventListener('install', (event) => {

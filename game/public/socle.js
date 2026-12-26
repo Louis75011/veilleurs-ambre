@@ -40,6 +40,9 @@
  * Salle.open(), Salle.close(), Salle.isOpen(), Salle.confirm(text, opts) -> Promise<boolean>,
  * Salle.goPortal(), Salle.volume(), Salle.difficulty()
  *
+ * Time played is counted by itself once init has run (hidden tab or two idle minutes: not counted).
+ * Going back to the hub through Salle.goPortal carries the time and the records (Salle.hubUrl()).
+ *
  * Records, kept per game and carried by the save code:
  *   Salle.stat(name, fallback = 0)          read
  *   Salle.add(name, amount = 1)             counter, returns the new total
@@ -88,6 +91,7 @@
 
   const storage_key = () => 'salle_reglages_' + options.id;
   const records_key = () => 'salle_records_' + options.id;
+  const time_key = () => 'salle_temps_' + options.id;
   const guide_key = () => 'salle_guide_' + options.id;
 
   function read_records() {
@@ -113,9 +117,53 @@
     return true;
   }
 
+  // ----- Time played, and what goes back to the hub -----
+  // Every game has its own site, so the hub cannot read its storage: the totals travel in the
+  // fragment of the hub address (never sent to a server) when the player goes back there.
+  const TICK = 5;             // seconds
+  const IDLE = 120000;        // a game left alone this long stops counting
+  let active_at = 0;
+  let ticking = false;
+  const touch = () => { active_at = Date.now(); };
+  function read_time() {
+    try {
+      const value = JSON.parse(localStorage.getItem(time_key()) || '{}') || {};
+      return { t: Number(value.t) || 0, s: Number(value.s) || 0 };
+    } catch (e) { return { t: 0, s: 0 }; }
+  }
+  function write_time(value) {
+    try { localStorage.setItem(time_key(), JSON.stringify(value)); } catch (e) { /* private mode */ }
+  }
+  function count_time() {
+    if (ticking) return;
+    ticking = true;
+    const value = read_time();
+    write_time({ t: value.t, s: value.s + 1 });
+    touch();
+    ['keydown', 'keyup', 'pointerdown', 'pointermove', 'touchstart', 'touchmove', 'wheel'].forEach((type) => {
+      window.addEventListener(type, touch, { capture: true, passive: true });
+    });
+    setInterval(() => {
+      if (document.hidden || Date.now() - active_at > IDLE) return;
+      const now = read_time();
+      write_time({ t: now.t + TICK, s: now.s });
+    }, TICK * 1000);
+  }
+  function hub_url() {
+    try {
+      const { t, s } = read_time();
+      const r = {};
+      Object.entries(read_records()).slice(0, 120).forEach(([name, value]) => {
+        if (typeof value === 'number' || typeof value === 'boolean') r[name] = value;
+      });
+      const bytes = new TextEncoder().encode(JSON.stringify({ v: 1, h: window.location.hostname, t, s, r }));
+      return PORTAL + '/#sj=' + btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    } catch (e) { return PORTAL; }
+  }
+
   // ----- Save code: SJ1.<game>.<base64 gzip JSON> (SJ0 when gzip is missing) -----
   function save_keys() {
-    const declared = [storage_key(), records_key(), guide_key(), ...(options.saveKeys || [])];
+    const declared = [storage_key(), records_key(), guide_key(), time_key(), ...(options.saveKeys || [])];
     const wanted = (key) => declared.some((d) => (d.endsWith('*') ? key.startsWith(d.slice(0, -1)) : key === d));
     return { wanted, present: Object.keys(localStorage).filter(wanted) };
   }
@@ -153,7 +201,7 @@
     const yes = await ask('Remplacer la sauvegarde de cet appareil par celle du code ?\nLe jeu redémarre ensuite.', { ok: 'Remplacer' });
     if (!yes) return false;
     const kept = new Set(entries.map(([key]) => key));
-    const stale = save_keys().present.filter((key) => !kept.has(key));
+    const stale = save_keys().present.filter((key) => !kept.has(key) && key !== time_key());
     const set = Storage.prototype.setItem;
     const remove = Storage.prototype.removeItem;
     stale.forEach((key) => remove.call(localStorage, key));
@@ -617,7 +665,7 @@
       .then((yes) => {
         if (yes) {
           if (options.onLeave) options.onLeave();
-          window.location.href = PORTAL;
+          window.location.href = hub_url();
         } else if (!was_open && options.onResume) {
           options.onResume();
         }
@@ -700,6 +748,7 @@
     const before = previous || now;
     previous = now;
     const pressed = (key) => now[key] && !before[key];
+    if (now.any || now.up || now.down || now.left || now.right) touch();
     if (settling && !now.any) settling = false;
     if (!view) {
       if (!settling && pressed('start') && (!options.canOpenByPad || options.canOpenByPad())) open();
@@ -720,6 +769,7 @@
     options = { controls: [], music: false, sfx: false, ...user_options };
     load();
     build();
+    count_time();
     if (options.button !== false) {
       const fab = element('button', 'sj-fab');
       // Inline icon: the pause glyph is missing from some system fonts.
@@ -751,6 +801,7 @@
     isOpen: () => Boolean(view) || settling,
     confirm: ask,
     goPortal: go_portal,
+    hubUrl: hub_url,
     guide: run_guide,
     firstGuide: first_guide,
     resetGuides: () => { try { localStorage.removeItem(guide_key()); } catch (e) { /* private mode */ } },
