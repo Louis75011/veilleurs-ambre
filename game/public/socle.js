@@ -4,7 +4,7 @@
  *
  * Salle.init({
  *   id: 'game-id',                         storage key
- *   music: true,                           show the music slider
+ *   music: true,                           show the music on/off line and slider
  *   sfx: true,                             show the sound effects slider
  *   onVolume: ({ music, sfx }) => {},      values 0..1, called at init and on change
  *   difficulty: true,                      show Facile / Normal / Difficile
@@ -221,7 +221,11 @@
     try { localStorage.setItem(storage_key(), JSON.stringify(settings)); } catch (e) { /* private mode */ }
   }
   function apply_volume() {
-    if (options.onVolume) options.onVolume({ music: settings.music, sfx: settings.sfx });
+    if (options.onVolume) options.onVolume({ music: music_level(), sfx: settings.sfx });
+  }
+  // Music switched off keeps the slider position for when it comes back.
+  function music_level() {
+    return settings.musicOff ? 0 : settings.music;
   }
 
   function element(tag, class_name, text) {
@@ -326,6 +330,7 @@
         if (next > 5) next = wrap ? 0 : 5;
         if (next < 0) next = 0;
         settings[key] = next / 5;
+        if (key === 'music') settings.musicOff = false;
         save();
         apply_volume();
       }
@@ -399,7 +404,15 @@
       panel.appendChild(element('h2', '', 'Pause'));
       add_item('Reprendre', { press: close });
       if (options.guide) add_item('Comment jouer', { press: () => run_guide() });
-      if (options.music) volume_item('Musique', 'music');
+      if (options.music) {
+        const toggle_music = () => {
+          settings.musicOff = !settings.musicOff;
+          save();
+          apply_volume();
+        };
+        add_item('Musique', { press: toggle_music, shift: toggle_music }, () => (settings.musicOff ? 'coupée' : 'activée'));
+        volume_item('Volume de la musique', 'music');
+      }
       if (options.sfx) volume_item('Bruitages', 'sfx');
       if (options.difficulty) {
         add_item('Difficulté', {
@@ -805,7 +818,7 @@
     guide: run_guide,
     firstGuide: first_guide,
     resetGuides: () => { try { localStorage.removeItem(guide_key()); } catch (e) { /* private mode */ } },
-    volume: () => ({ music: settings.music, sfx: settings.sfx }),
+    volume: () => ({ music: music_level(), sfx: settings.sfx }),
     difficulty: () => settings.difficulty,
     stat,
     add: add_stat,
