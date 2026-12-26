@@ -503,6 +503,9 @@ export class Game implements GameApi {
 
   private draw(): void {
     const r = this.renderer;
+    // The hall's trailer button shows on the title screen only
+    const titre = this.mode === "title" ? "1" : "0";
+    if (document.body.dataset.titre !== titre) document.body.dataset.titre = titre;
     if (this.mode === "loading") return;
     r.begin();
     try {
